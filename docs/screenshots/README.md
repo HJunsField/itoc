@@ -1,6 +1,6 @@
 # 실행판 화면 캡처
 
-[같은 티켓을 접수부터 종결까지 따라보기](../demo-walkthrough.md). 아래는 그 연속 화면과 별도로, 어떤 화면이 있는지 둘러보기 위한 캡처다.
+[캡처별 위키 설명과 설계 결정](../wiki/screen-evidence.md) · [같은 티켓을 직접 재현하기](../demo-walkthrough.md)
 
 ## 현재 화면 · v1.4.29
 
@@ -8,8 +8,8 @@
 | --- | --- | --- |
 | [직원 접수 · Classic 라이트](walkthrough/employee-form.webp) | 1440 × 860 | 2880 × 1720 |
 | [요청 센터 · Classic 라이트](walkthrough/classic-board.webp) | 1440 × 900 | 2880 × 1800 |
-| [PC 1:1 처리 화면](walkthrough/02-processing.webp) | 1440 × 900 | 2880 × 1800 |
-| [모바일 직원 조회](walkthrough/01-received.webp) · [협업 내역](walkthrough/03-feedback-history.webp) · [직원 종결](walkthrough/04-closed.webp) | 390 × 844 | 780 × 1688 |
+| [PC 1:1 처리 화면 · Ember 라이트](walkthrough/02-processing.webp) | 1440 × 900 | 2880 × 1800 |
+| [모바일 직원 조회 · Classic 라이트](walkthrough/01-received.webp) · [협업 내역 · Ember 라이트](walkthrough/03-feedback-history.webp) · [직원 종결 · Classic 라이트](walkthrough/04-closed.webp) | 390 × 844 | 780 × 1688 |
 
 현재 화면은 실제 로컬 실행판을 WebKit에서 2×로 렌더링한 캡처다. WebP는 무손실로 저장했으며, 이미지 전체를 보려면 해당 링크를 연다. 촬영용 브라우저에서 뷰포트를 좁힌 것이며 실제 휴대폰 전수 검증을 의미하지 않는다.
 

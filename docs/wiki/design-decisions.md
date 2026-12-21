@@ -1,10 +1,12 @@
 ---
 title: ITOC 디자인 결정
 type: decision-record
-scope: pc-34-mobile-34-runtime-1.4.28
+scope: pc-34-mobile-34-and-runtime
 ---
 
 # 디자인 결정 기록
+
+[현재 실행판 화면과 결정 대조](screen-evidence.md). 아래 표는 34차 시안까지의 주요 선택도 담는다. 시안에 있던 모든 상태가 현재 캡처에 들어 있는 것은 아니다.
 
 | 화면에서 드러난 문제 | 결정 | 왜 그렇게 했나 |
 | --- | --- | --- |
