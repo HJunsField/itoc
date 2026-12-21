@@ -4,7 +4,7 @@
  */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const script=fs.readFileSync('web/app.js','utf8');
-const fixtures={actor:null,demo:true,build:'1.4.27',issues:{network:'네트워크·인터넷',device:'PC·장비'}};
+const fixtures={actor:null,demo:true,build:'1.4.28',issues:{network:'네트워크·인터넷',device:'PC·장비'}};
 const tick=()=>new Promise(r=>setImmediate(r));
 const sample={id:21,issue:'device',issue_label:'PC·장비',title:'가상 요청 21',assignee:'min',assignee_name:'가상 담당자',state:'active',posts:[],files:[{id:19,name:'ticket.png'}],created:'2036-01-01T07:00:00+09:00',
  feedback:{id:1,replies:2,question:'케이블부터 확인하면 될까요?',requester:'min',requester_name:'가상 담당자',created:'2036-01-01T09:00:00+09:00'}};
@@ -97,6 +97,8 @@ function simulate(path, source=script, initial=null, build=fixtures.build) {
 (async()=>{
  const staff=simulate('/staff');await tick();
  assert.match(staff.el('#app').innerHTML,/인프라팀 로그인/);
+ assert.doesNotMatch(staff.doc.body.className||'',/hsf-comparison/);
+ assert.match(script,/classList\.toggle\('hsf-comparison',Boolean\(hsfShell\)\)/);
  await staff.form('login',{id:'lead',password:'wrong'});
  assert.equal(staff.el('[data-form-error]').textContent,'wrong password');
  assert.equal(staff.el('[data-form-error]').hidden,false);
@@ -176,12 +178,12 @@ function simulate(path, source=script, initial=null, build=fixtures.build) {
  const guest=simulate('/');await tick();
  assert.match(guest.el('#app').innerHTML,/IT 지원 요청/);
  const guestHTML=guest.el('#app').innerHTML;
- assert.match(guestHTML,/v1\.4\.27/);
+ assert.match(guestHTML,/v1\.4\.28/);
  assert.doesNotMatch(guestHTML,/EMPLOYEE SERVICE DESK \/ 01/);
  const mismatch=simulate('/',script,null,'1.4');
  await tick();
  assert.match(mismatch.el('#app').innerHTML,/버전이 일치하지 않습니다/);
- assert.match(mismatch.el('#app').innerHTML,/화면 1\.4\.27 \/ 서버 1\.4/);
+ assert.match(mismatch.el('#app').innerHTML,/화면 1\.4\.28 \/ 서버 1\.4/);
  assert.ok(guestHTML.indexOf('name="name"')<guestHTML.indexOf('<textarea name="body"'));
  for(const prop of ['name','dept'])assert.match(guestHTML,new RegExp('name="'+prop+'"[^>]*required'));
  assert.doesNotMatch(guestHTML,/name="phone"[^>]*required/);

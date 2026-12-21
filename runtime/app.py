@@ -15,7 +15,7 @@ KST=timezone(timedelta(hours=9))
 AUTO_CLOSE_AFTER=timedelta(hours=1)
 AUTO_CLOSE_CHECK_SECONDS=5
 LOG=logging.getLogger('itoc')
-BUILD='1.4.27'
+BUILD='1.4.28'
 DEMO_STAFF=(('lead','이서윤','lead'),('min','박민준','agent'),('ji','김지우','agent'))
 STATES=dict(new='미배정',assigned='배정',active='처리 중',waiting='대기',done='확인 대기',closed='종결')
 ISSUES={

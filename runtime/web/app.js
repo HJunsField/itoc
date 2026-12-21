@@ -1,5 +1,5 @@
 'use strict';
-const BUILD='1.4.27';
+const BUILD='1.4.28';
 const q=(s,r=document)=>r.querySelector(s);
 const itPhone=()=>window.matchMedia?.('(max-width:640px), (max-width:860px) and (max-height:520px) and (pointer:coarse)')?.matches===true;
 function scrollPhoneDetail(){
@@ -227,14 +227,15 @@ let inbox=null,inboxRevision=0,inboxOpen=false;
 function notificationLabel(){return inbox?.unread?'알림, 읽지 않은 알림 '+inbox.unread+'건':'알림'}
 function notificationButtonBody(){
  const count=inbox?.unread||0;
- return '<span class="notice-emblem" aria-hidden="true"><span class="notice-glyph">'+icon('bell')+
+ const bell='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-2-4V9a5 5 0 1 0-10 0v4z"/><path class="bell-clapper" d="M10 20h4"/></svg>';
+ return '<span class="notice-emblem" aria-hidden="true"><span class="notice-glyph">'+bell+
   '</span><svg class="notice-vibration" viewBox="0 0 22 8" fill="none"><path d="M6 1.3Q11 4.7 16 1.3"/>'+
-  '<path d="M2 3.2Q11 9.2 20 3.2"/></svg></span><span>알림</span>'+
+  '<path d="M2 3.2Q11 9.2 20 3.2"/></svg></span>'+
   (count?'<span class="notice-count" aria-hidden="true">'+(count>99?'99+':count)+'</span>':'');
 }
 function notificationButton(){
- return '<button type="button" class="btn notice-toggle" data-act="notifications" data-unread="'+Boolean(inbox?.unread)+
-  '" aria-label="'+h(notificationLabel())+'" aria-haspopup="dialog">'+notificationButtonBody()+'</button>';
+ return '<button type="button" class="notice-toggle" data-act="notifications" data-unread="'+Boolean(inbox?.unread)+
+  '" aria-label="'+h(notificationLabel())+'" title="알림" aria-haspopup="dialog">'+notificationButtonBody()+'</button>';
 }
 function paintNoticeBell(){
  const bell=q('[data-act="notifications"]');if(!bell)return;
@@ -1048,6 +1049,7 @@ function loginScreen(){
 function render(){
  document.body.setAttribute('data-staff-view',String(S.mode==='staff'&&Boolean(S.actor)));
  if(S.mode==='staff'&&S.actor&&!hsfShell&&window.HN)mountHsf();
+ document.body.classList.toggle('hsf-comparison',Boolean(hsfShell));
  syncHsfSession();
  paintNoticeBell();
  syncStaffTheme();
