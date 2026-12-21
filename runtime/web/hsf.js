@@ -519,5 +519,10 @@ const me = document.currentScript;
 if (me && me.dataset.hnAuto !== undefined) initLook({ prefix: me.dataset.hnPrefix, design: me.dataset.hnDesign, designs: me.dataset.hnDesigns?.split(/[\s,]+/) });
 })();
 
-HN.initLook({prefix:'itoc.hsf.preview',design:'classic',labels:{light:'라이트 모드로 전환',dark:'다크 모드로 전환'}});
-try{if(!localStorage.getItem('itoc.hsf.preview.theme'))HN.setTheme('dark')}catch(_){HN.setTheme('dark')}
+if(location.pathname.replace(/\/$/,'')==='/staff'){
+ HN.initLook({prefix:'itoc.hsf.preview',design:'classic',labels:{light:'라이트 모드로 전환',dark:'다크 모드로 전환'}});
+ try{if(!localStorage.getItem('itoc.hsf.preview.theme'))HN.setTheme('dark')}catch(_){HN.setTheme('dark')}
+}else{
+ // Employee view must not read or overwrite the staff's theme preference.
+ document.documentElement.dataset.itocView='employee';
+}

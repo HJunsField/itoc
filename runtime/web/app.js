@@ -1,5 +1,5 @@
 'use strict';
-const BUILD='1.4.28';
+const BUILD='1.4.29';
 const q=(s,r=document)=>r.querySelector(s);
 const itPhone=()=>window.matchMedia?.('(max-width:640px), (max-width:860px) and (max-height:520px) and (pointer:coarse)')?.matches===true;
 function scrollPhoneDetail(){
@@ -27,6 +27,7 @@ const A=q('#app'), D=q('#dialog'), R=q('#request-dialog'), P=q('#floating-photo'
 const fileURLs=new Map();
 const offline=location.protocol==='file:';
 const STAFF_ENTRY=location.pathname.replace(/\/$/,'')==='/staff'||(offline&&location.hash==='#staff');
+if(!STAFF_ENTRY)document.documentElement.dataset.itocView='employee';
 const glyph={
  sun:'M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2m10-10 2-2',
  moon:'M20 15.4A8.5 8.5 0 0 1 8.6 4 8.5 8.5 0 1 0 20 15.4z',
@@ -110,15 +111,15 @@ function renderList(){
 }
 const wire='<svg class="wire" viewBox="0 0 560 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="g" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0v22" fill="none" stroke="#94b0ff" stroke-opacity=".16"/></pattern><linearGradient id="f"><stop stop-color="#3d6aff" stop-opacity="0"/><stop offset="1" stop-color="#3d6aff" stop-opacity=".38"/></linearGradient></defs><path fill="url(#g)" d="M0 0h560v260H0z"/><path fill="url(#f)" d="M0 0h560v260H0z"/><g fill="none" stroke="#a8c4ff" stroke-width="1.6"><path opacity=".55" d="M70 202h98l54-56h110m80-28h56l46-46h46m-148 90h44l42 42h62M94 87h114l28 28h96"/><path d="M326 97h113v23a12 12 0 1 0 0 24v23H326v-23a12 12 0 1 0 0-24z" fill="#2e56b1"/><path opacity=".8" stroke-dasharray="4 5" d="M401 101v61"/><path d="m349 132 10 10 19-21"/></g><g fill="#bdd2ff"><circle cx="168" cy="202" r="4"/><circle cx="208" cy="87" r="4"/><circle cx="514" cy="72" r="4"/><circle cx="498" cy="204" r="4"/></g></svg>';
 function portal(){
- return '<header class="portalbar">'+brand()+'<div class="row">'+demoBadge()+'</div></header><main class="portal employee-portal" id="main">'+
- '<section class="employee-intro"><span class="eyebrow">IT SUPPORT / 직원용</span><h1>IT 지원 요청</h1></section>'+
- '<div class="portalgrid"><section class="panel">'+title('새 요청','이름·부서와 요청 내용을 입력해 주세요.')+
+ return '<header class="portalbar"><button type="button" class="brand" data-act="brand" aria-label="IT 지원 센터 홈"><span class="mark">'+icon('brand')+'</span><span><b>ITOC</b><small>IT 지원</small></span></button><div class="row">'+demoBadge()+'</div></header><main class="portal employee-portal" id="main">'+
+ '<section class="employee-intro"><h1>IT 지원 요청</h1></section>'+
+ '<div class="portalgrid"><section class="panel">'+title('새 요청')+
  '<form class="stack newform compact-intake" id="intake"><div class="formgrid">'+field('이름 *','name','홍길동','required maxlength="80" autocomplete="name"')+field('부서 *','dept','운영팀','required maxlength="80"')+field('전화번호 (선택)','phone','내선 204','maxlength="40" inputmode="tel"')+'</div>'+
  '<label class="field">요청 내용 *<textarea name="body" required maxlength="4000" placeholder="예: 3층 회의실 모니터가 연결되지 않아요."></textarea></label>'+
  '<div class="row between"><label class="upload">'+icon('clip')+' 사진 첨부<input type="file" id="files" multiple accept="image/png,image/jpeg,image/webp"></label><small class="sm">3장 · 장당 3 MB · 붙여넣기 가능</small></div><div class="filelist" id="filelist"></div>'+
  '<details class="contact-options"><summary>개인 브라우저 저장 옵션</summary><div class="stack"><label class="check"><input name="contactSave" type="checkbox">신청자 정보 기억하기</label><label class="check"><input name="remember" type="checkbox" value="1">7일간 이 브라우저에서 내 요청 조회하기</label><button class="plain" type="button" data-act="forget">저장한 정보 지우기</button></div></details>'+
  '<div class="row between"><small>비밀번호와 인증코드는 입력하지 마세요.</small><button class="btn primary" type="submit">'+icon('send')+' 요청 보내기</button></div></form></section>'+
- '<aside class="panel employee-requests">'+title('내 요청','요청을 누르면 이 화면 위에 대화창이 열립니다.')+
+ '<aside class="panel employee-requests">'+title('내 요청')+
  '<div id="ticket-list" class="ticketlist employee-ticketlist"></div><hr class="divider"><div class="row between">'+btn('recover','요청번호로 조회','','arrow')+
  (S.list.length?'<button type="button" class="plain" data-act="end">조회 종료</button>':'')+'</div></aside></div>'+
  '<p class="foot">ITOC / 인프라 지원 센터'+(S.demo?' · 가상 데이터 환경':'')+'</p></main>'

@@ -1440,7 +1440,7 @@ body.hsf-comparison #toast{background:var(--hn-ink);color:var(--hn-on-ink);box-s
  body.hsf-comparison #dialog .assign-kpis strong{font-size:17px}
 }
 /* Classic Light: matte paper surfaces. Separate regions with edges, not glare. */
-html[data-design="classic"][data-theme="light"] {
+html[data-design="classic"][data-theme="light"], html[data-itoc-view="employee"] {
  --hn-bg-page:#eeece8;--hn-bg-side:#ece9e4;--hn-bg-bar:#f0eee9;
  --hn-bg-panel:#f7f6f3;--hn-bg-head:#eeece7;--hn-bg-surface:#f8f7f4;
  --hn-bg-hover:#eae7e1;--hn-bg-muted:#e4e1da;--hn-bg-active:#dfdbd2;
@@ -2096,3 +2096,50 @@ body.hsf-comparison .it-collab-history .phone-feedback-items{display:grid;gap:8p
 body.hsf-comparison .it-collab-history li{min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--staff-field)}
 body.hsf-comparison .it-collab-history li p{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
 body.hsf-comparison[data-staff-view="false"] .hn-shell[data-immersive="true"]{height:auto;min-height:100dvh}
+
+/* Employees inherit the operator Classic Light palette, not the operator's saved theme. */
+html[data-itoc-view="employee"]{
+ color-scheme:light;
+ --ink:var(--hn-text);--muted:var(--hn-text-2);--line:var(--hn-line);
+ --bg:var(--hn-bg-page);--paper:var(--hn-bg-panel);--blue:var(--hn-ink);--light:var(--hn-bg-select);
+ --employee-focus:#776f63;--r:14px;
+ background:var(--bg);color:var(--ink);font-family:var(--hn-font-sans)
+}
+html[data-itoc-view="employee"] .portalbar{background:var(--hn-bg-bar);border-color:var(--line)}
+html[data-itoc-view="employee"] .portalbar .brand{flex:none;gap:9px;color:var(--ink)}
+html[data-itoc-view="employee"] .portalbar .brand b{font-size:15px;letter-spacing:0}
+html[data-itoc-view="employee"] .portalbar .brand small{color:var(--muted);font-family:inherit;font-size:10px;margin-top:4px}
+html[data-itoc-view="employee"] .mark{background:var(--hn-ink);color:var(--hn-on-ink);box-shadow:none;border-radius:9px}
+html[data-itoc-view="employee"] .employee-intro h1{letter-spacing:-.035em}
+html[data-itoc-view="employee"] .employee-intro{padding-top:12px;padding-bottom:11px}
+html[data-itoc-view="employee"] :is(.panel,dialog,.floating-photo){background:var(--paper);border-color:var(--line);box-shadow:0 1px 3px #211d1714}
+html[data-itoc-view="employee"] .employee-portal .panel{padding:18px}
+html[data-itoc-view="employee"] .employee-portal .panel h2{font-size:17px;letter-spacing:-.02em}
+html[data-itoc-view="employee"] :is(.btn:not(.primary),.upload,.photo-open,.ticketrow,.receipt-copy){background:var(--hn-bg-surface);color:var(--ink);border-color:var(--line);box-shadow:none}
+html[data-itoc-view="employee"] :is(.btn:not(.primary),.upload,.photo-open,.ticketrow,.receipt-copy):hover{background:var(--hn-bg-hover);border-color:var(--hn-line-strong);color:var(--ink)}
+html[data-itoc-view="employee"] .btn.primary{background:var(--hn-ink);border-color:var(--hn-ink);color:var(--hn-on-ink);box-shadow:none}
+html[data-itoc-view="employee"] .btn.primary:hover{background:var(--hn-ink-hover);border-color:var(--hn-ink-hover)}
+html[data-itoc-view="employee"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),textarea,select){background:var(--hn-bg-surface);color:var(--ink);border-color:var(--hn-line-strong)}
+html[data-itoc-view="employee"] :is(input,textarea)::placeholder{color:var(--hn-text-3);opacity:1}
+html[data-itoc-view="employee"] :is(button,a,input,textarea,select,summary,.upload):focus-visible{outline:2px solid var(--employee-focus);outline-offset:2px}
+html[data-itoc-view="employee"] .upload:focus-within{outline:2px solid var(--employee-focus);outline-offset:2px}
+html[data-itoc-view="employee"] .ticketrow.selected{background:var(--hn-bg-select);box-shadow:inset 3px 0 var(--employee-focus)}
+html[data-itoc-view="employee"] :is(.request-title,.photo-head,.receipt-code,.photo-zoom-tools){background:var(--hn-bg-surface);border-color:var(--line)}
+html[data-itoc-view="employee"] :is(.timeline,.tip,.closure-note,.compose-field,.photo-canvas){background:var(--hn-bg-head);color:var(--ink);border-color:var(--line)}
+html[data-itoc-view="employee"] .closure-note{border-inline-start:3px solid var(--employee-focus)}
+html[data-itoc-view="employee"] .bubble{background:var(--hn-bg-surface);border-color:var(--line);color:var(--ink)}
+html[data-itoc-view="employee"] .bubble.agent{background:var(--hn-bg-select)}
+html[data-itoc-view="employee"] .bubble.event{color:var(--muted)}
+html[data-itoc-view="employee"] :is(.plain,.receipt-copy-status,.photo-ticket){color:var(--muted)}
+html[data-itoc-view="employee"] :is(.build-badge,.demo){background:var(--hn-bg-select);color:var(--hn-text)}
+html[data-itoc-view="employee"] #toast{background:var(--hn-ink);color:var(--hn-on-ink)}
+html[data-itoc-view="employee"] dialog::backdrop{background:rgb(47 42 36 / .48)}
+@media(max-width:640px){
+ html[data-itoc-view="employee"] .portalbar{padding-inline:14px}
+ html[data-itoc-view="employee"] .portalbar .row{gap:5px;justify-content:flex-end}
+ html[data-itoc-view="employee"] .employee-portal{padding-inline:12px}
+ html[data-itoc-view="employee"] .employee-portal .panel{padding:14px}
+ html[data-itoc-view="employee"] :is(.employee-portal,.request-dialog) :is(input:not([type="checkbox"]),textarea){font-size:16px}
+ html[data-itoc-view="employee"] :is(.employee-portal,.request-dialog) .btn{min-height:44px}
+ html[data-itoc-view="employee"] .request-dialog #guest-detail{padding:9px}
+}

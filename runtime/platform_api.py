@@ -52,7 +52,7 @@ class App:
         self.handler=lambda e: (jsonify(error=e.detail),e.status_code)
         mime={'.css':'text/css','.js':'text/javascript','.html':'text/html'}
         assets={'app.js':'app.js','style.css':'style.css',
-                'app.v1-4-28.js':'app.js','style.v1-4-28.css':'style.css','hsf.v1-4-28.js':'hsf.js'}
+                'app.v1-4-29.js':'app.js','style.v1-4-29.css':'style.css','hsf.v1-4-29.js':'hsf.js'}
         @self.asgi.get(static_url_path+'/{name}')
         async def static(name:str):
             if name not in assets:
