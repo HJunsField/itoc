@@ -479,6 +479,7 @@ class Paths(unittest.TestCase):
         self.assertTrue(any(x['id']==first['id'] and x['state']=='active' for x in a['work']))
         self.assertNotIn(second['id'],[x['id'] for x in b['work']])
         self.assertGreaterEqual(a['active'],1)
+        self.req(self.lead,first_key+'/change',{'action':'assign','assignee':'ji'},status=409)
         self.req(self.agent,first_key+'/change',{'action':'wait'})
         self.assertGreaterEqual(self.req(self.lead,topic+'min')['waiting'],1)
         self.assertGreaterEqual(b['completed'],1)
@@ -496,6 +497,44 @@ class Paths(unittest.TestCase):
         reassigned=self.req(self.lead,first_key,view='staff')
         self.assertEqual((reassigned['name'],reassigned['assignee_name']),('가상 신청자','김지우'))
         self.assertIn(first['id'],[x['id'] for x in self.req(self.lead,topic+'ji')['work']])
+    def test_private_feedback_history_and_sender_only_removal(self):
+        tid=self.new().json()['id']
+        path=f'ticket/{tid}'
+        self.req(self.agent,path+'/change',{'action':'claim'})
+        waiting=self.req(self.lead,'assignment-load?assignee=min')
+        self.assertGreaterEqual(waiting['waiting'],1)
+        self.req(self.agent,path+'/change',{'action':'start'})
+        self.req(self.agent,path+'/post',{'view':'staff','body':'공개 메시지'})
+        self.req(self.agent,path+'/post',{'view':'staff','note':True,'body':'개인 내부 메모'})
+        posts=self.req(self.agent,path,view='staff')['posts']
+        for key in ('공개 메시지','개인 내부 메모'):
+            p=next(p for p in posts if p['body']==key)['id']
+            self.req(self.lead,path+'/remove-post',{'post_id':p},status=403)
+            self.req(self.e,path+'/remove-post',{'post_id':p},status=404)
+            self.req(self.agent,path+'/remove-post',{'post_id':p})
+            self.req(self.agent,path+'/remove-post',{'post_id':p})
+            removed=next(x for x in self.req(self.agent,path,view='staff')['posts'] if x['id']==p)
+            self.assertEqual(removed['body'],'')
+            self.assertTrue(removed['deleted_at'])
+            self.assertNotIn(p,[x['id'] for x in self.req(self.e,path)['posts']])
+        self.req(self.agent,path+'/feedback',{'action':'request','body':'모니터 점검'})
+        fid=self.req(self.other,path,view='staff')['feedback']['id']
+        self.req(self.other,path+'/feedback',{'action':'reply','feedback_id':fid+1,'body':'잘못된 요청'},status=409)
+        self.req(self.other,path+'/feedback',{'action':'reply','feedback_id':fid,'body':'=1+1'})
+        self.req(self.agent,path+'/change',{'action':'done','body':'조치 완료'})
+        self.assertIsNone(self.req(self.agent,path,view='staff')['feedback'])
+        self.req(self.e,'feedback-history',status=403)
+        record=next(x for x in self.req(self.agent,'feedback-history') if x['tid']==tid)
+        self.assertEqual((record['uid'],record['body']),('ji','=1+1'))
+        self.assertFalse(any(x['side'].startswith('feedback') for x in self.req(self.e,path)['posts']))
+        today=datetime.now(KST).date().isoformat()
+        dates=f'?from={today}&to={today}'
+        m=self.req(self.other,'metrics'+dates)
+        member=next(x for x in m['team'] if x['id']=='ji')
+        self.assertTrue(any(t['id']==tid and t['feedback_count']==1 for t in member['tickets']))
+        book=load_workbook(io.BytesIO(self.agent.get('/api/metrics/export'+dates).content))
+        result=[row for row in book['피드백 상세'].iter_rows(min_row=2) if row[2].value==f'IT-{tid:04}'][0]
+        self.assertEqual((result[4].value,result[4].data_type),('=1+1','s'))
     def test_kst_periods_and_matching_excel(self):
         t=self.new().json()
         with sqlite3.connect(Path(self.tmp.name)/'test.sqlite') as c:
@@ -514,7 +553,7 @@ class Paths(unittest.TestCase):
             r=self.lead.get('/api/metrics/export'+suffix)
             self.assertEqual(r.status_code,200,r.text[:150])
             book=load_workbook(io.BytesIO(r.content))
-            self.assertEqual(book.sheetnames,['팀 실적','업무 처리 상세'])
+            self.assertEqual(book.sheetnames,['팀 실적','업무 처리 상세','피드백 상세'])
             self.assertEqual(book['업무 처리 상세']['A4'].value,'담당자')
             self.assertTrue(book['업무 처리 상세'].auto_filter.ref.startswith('A4:D'))
             ws=book.active
@@ -532,7 +571,7 @@ class Paths(unittest.TestCase):
             r=self.lead.get('/api/metrics/export'+suffix)
             self.assertEqual(r.status_code,200)
             book=load_workbook(io.BytesIO(r.content))
-            self.assertEqual(book.sheetnames,['팀 실적','업무 처리 상세'])
+            self.assertEqual(book.sheetnames,['팀 실적','업무 처리 상세','피드백 상세'])
             self.assertEqual(book.active['A2'].value,first+' ~ '+last+' (KST)')
             self.assertEqual((book.active['D3'].value,book.active['F3'].value),(done,closed))
             self.assertEqual(book['업무 처리 상세'].max_row,4+done)
@@ -592,20 +631,20 @@ class Paths(unittest.TestCase):
         for path in ('/?v=142','/staff?v=142'):
             page=self.e.get(path)
             self.assertEqual(page.status_code,200)
-            self.assertIn('1.4.26',page.text)
-            self.assertIn('src="/ui/app.v1-4-26.js"',page.text)
-            self.assertIn('href="/ui/style.v1-4-26.css"',page.text)
+            self.assertIn('1.4.27',page.text)
+            self.assertIn('src="/ui/app.v1-4-27.js"',page.text)
+            self.assertIn('href="/ui/style.v1-4-27.css"',page.text)
             self.assertNotIn('src="/ui/app.js"',page.text)
             self.assertIn('no-store',page.headers['cache-control'])
-        script=self.e.get('/ui/app.v1-4-26.js')
+        script=self.e.get('/ui/app.v1-4-27.js')
         self.assertEqual(script.status_code,200)
-        self.assertIn("const BUILD='1.4.26'",script.text)
+        self.assertIn("const BUILD='1.4.27'",script.text)
         self.assertIn('IT 지원 요청',script.text)
         self.assertIn('no-store',script.headers['cache-control'])
-        css=self.e.get('/ui/style.v1-4-26.css')
+        css=self.e.get('/ui/style.v1-4-27.css')
         self.assertEqual(css.status_code,200)
         self.assertIn('.floating-photo',css.text)
-        self.assertEqual(self.req(self.e,'me')['build'],'1.4.26')
+        self.assertEqual(self.req(self.e,'me')['build'],'1.4.27')
     def test_staff_incremental_chat_is_scoped_and_ordered(self):
         t=self.new().json()
         path='ticket/'+str(t['id'])

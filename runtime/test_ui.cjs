@@ -4,19 +4,21 @@
  */
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const script=fs.readFileSync('web/app.js','utf8');
-const fixtures={actor:null,demo:true,build:'1.4.26',issues:{network:'네트워크·인터넷',device:'PC·장비'}};
+const fixtures={actor:null,demo:true,build:'1.4.27',issues:{network:'네트워크·인터넷',device:'PC·장비'}};
 const tick=()=>new Promise(r=>setImmediate(r));
 const sample={id:21,issue:'device',issue_label:'PC·장비',title:'가상 요청 21',assignee:'min',assignee_name:'가상 담당자',state:'active',posts:[],files:[{id:19,name:'ticket.png'}],created:'2036-01-01T07:00:00+09:00',
  feedback:{id:1,replies:2,question:'케이블부터 확인하면 될까요?',requester:'min',requester_name:'가상 담당자',created:'2036-01-01T09:00:00+09:00'}};
 function simulate(path, source=script, initial=null, build=fixtures.build) {
  const hooks={}, els=new Map(), calls=[], revoked=[], streams=[], clipboard=[];
  class Elem {
+   open=false;
+   dataset={};
    append(){}
    setAttribute(k,v){this[k]=v} getAttribute(k){return this.attrs?.[k]??this[k]??null} removeAttribute(k){delete this[k]}
    addEventListener(k,fn){const prev=(this.events??={})[k];this.events[k]=prev?(...a)=>{prev(...a);return fn(...a)}:fn}
    classList={add(){},remove(){}};
    focus(){} reset(){} setSelectionRange(a,b){this.selectionStart=a;this.selectionEnd=b} scrollIntoView(){} contains(){return false}
-   style={removeProperty(k){delete this[k]}};offsetWidth=360;offsetHeight=320
+   style={removeProperty(k){delete this[k]},getPropertyValue(k){return this[k]||''},setProperty(k,v){this[k]=v}};offsetWidth=360;offsetHeight=320
    getBoundingClientRect(){return {left:204,top:84}}
    classList=new class {
      items=new Set();
@@ -46,7 +48,7 @@ function simulate(path, source=script, initial=null, build=fixtures.build) {
    close(){this.closed=true}
   },
   console,URLSearchParams,navigator:{clipboard:{writeText:async v=>clipboard.push(v)}},innerWidth:1200,innerHeight:820,addEventListener(){},queueMicrotask, location:{pathname:path,hash:'',href:'http://localhost'+path,protocol:'http:',assign:u=>calls.push(['navigate',u])},
-  document:{createElement(){return {click(){calls.push(['download',this.href])},remove(){}}},body:element('body'),querySelector:element,addEventListener(k,v){(hooks[k]??=[]).push(v)},querySelectorAll(){return[]},hidden:false},
+  document:{createElement(){return {click(){calls.push(['download',this.href])},remove(){}}},body:element('body'),documentElement:Object.assign(element('html'),{dataset:{design:'classic',theme:'light'}}),querySelector:element,addEventListener(k,v){(hooks[k]??=[]).push(v)},querySelectorAll(s){if(s.includes('data-chat-label'))return [element('[data-chat-label]')];if(s.includes('staff-chat-open'))return [element('[data-act="staff-chat-open"]')];return[]},hidden:false},
   URL:class extends URL {static createObjectURL(f){return 'blob:http://localhost/'+f.name;} static revokeObjectURL(u){revoked.push(u)}},
   FormData:class {constructor(form){this.d=new Map(Object.entries(form?.data||{}))} [Symbol.iterator](){return this.d[Symbol.iterator]()} get(k){return this.d.get(k)} getAll(k){const v=this.d.get(k);return v==null?[]:Array.isArray(v)?v:[v]} has(k){return this.d.has(k)} append(k,v){this.d.set(k,v)}},
   fetch:async(u,o)=>{
@@ -174,12 +176,12 @@ function simulate(path, source=script, initial=null, build=fixtures.build) {
  const guest=simulate('/');await tick();
  assert.match(guest.el('#app').innerHTML,/IT 지원 요청/);
  const guestHTML=guest.el('#app').innerHTML;
- assert.match(guestHTML,/v1\.4\.26/);
+ assert.match(guestHTML,/v1\.4\.27/);
  assert.doesNotMatch(guestHTML,/EMPLOYEE SERVICE DESK \/ 01/);
  const mismatch=simulate('/',script,null,'1.4');
  await tick();
  assert.match(mismatch.el('#app').innerHTML,/버전이 일치하지 않습니다/);
- assert.match(mismatch.el('#app').innerHTML,/화면 1\.4\.26 \/ 서버 1\.4/);
+ assert.match(mismatch.el('#app').innerHTML,/화면 1\.4\.27 \/ 서버 1\.4/);
  assert.ok(guestHTML.indexOf('name="name"')<guestHTML.indexOf('<textarea name="body"'));
  for(const prop of ['name','dept'])assert.match(guestHTML,new RegExp('name="'+prop+'"[^>]*required'));
  assert.doesNotMatch(guestHTML,/name="phone"[^>]*required/);
@@ -227,14 +229,14 @@ function simulate(path, source=script, initial=null, build=fixtures.build) {
  await click(colleague,'page:collab');
  assert.match(colleague.el('#app').innerHTML,/협업 센터/);
  assert.match(colleague.el('#ticket-list').innerHTML,/케이블부터 확인/);
- assert.match(colleague.el('#app').innerHTML,/피드백 메모 남기기/);
+ assert.doesNotMatch(colleague.el('#app').innerHTML,/피드백 메모 남기기|피드백 요청 닫기/);
  assert.match(colleague.el('#app').innerHTML,/비슷한 장비 문제/);
  assert.doesNotMatch(colleague.el('#app').innerHTML,/data-act="page:operations"/);
- await click(colleague,'feedback:reply');
- assert.equal(colleague.el('#dialog').open,true);
- await colleague.form('feedback-action',{action:'reply',body:'신호를 먼저 확인해 주세요.'});
- assert.equal(colleague.el('#dialog').open,false);
+ await click(colleague,'ticket:21');
+ assert.match(colleague.el('#staff-chat-content').innerHTML,/name="feedback_id" value="1".*피드백 답변/);
+ await colleague.form('chat',{feedback_id:'1',body:'신호를 먼저 확인해 주세요.'});
  assert.equal(colleague.calls.find(a=>a[0]==='/api/ticket/21/feedback')[1].action,'reply');
+ await click(colleague,'staff-chat-close');
  await click(colleague,'stored');
  const floating=colleague.el('#floating-photo');
  assert.equal(floating.hidden,false);
@@ -267,9 +269,11 @@ function simulate(path, source=script, initial=null, build=fixtures.build) {
  assert.match(detailHTML,/사진 \(1\)/);
  assert.match(detailHTML,/class="row ticket-actionbar"[^>]*><div class="row ticket-chat-actions">.*data-act="stored".*data-act="staff-chat-open"/);
  const assignedDetail=vm.runInContext('detail({...S.ticket,assignee:S.actor.id,feedback:null},true)',colleague.c);
- assert.match(assignedDetail,/issue-action.*ticket-actionbar.*ticket-chat-actions.*ticket-state-actions.*ticket-feedback-action/);
+ assert.match(assignedDetail,/issue-action.*ticket-actionbar.*ticket-chat-actions/);
+ assert.doesNotMatch(assignedDetail,/완료 처리|대기로 전환|동료 피드백 요청/);
+ assert.match(vm.runInContext("staffChatActions({...S.ticket,assignee:S.actor.id,feedback:null})",colleague.c),/완료 처리.*동료 피드백 요청/);
  assert.ok(detailHTML.indexOf('issue-inline')<detailHTML.indexOf('<h2 tabindex="-1">가상 요청 21'));
- assert.ok(detailHTML.indexOf('data-act="staff-chat-open"')<detailHTML.indexOf('피드백 메모 남기기'));
+ assert.match(detailHTML,/data-act="staff-chat-open"/);
  assert.doesNotMatch(detailHTML,/id="timeline"|동료에게 확인이 필요할 때|본인의 요청을 배정/);
  assert.match(detailHTML,/ticket-facts.*<b>신청자<\/b>.*<b>IP<\/b>.*<b>담당자<\/b>/);
  assert.equal(colleague.el('#dialog').open,false);
@@ -301,6 +305,8 @@ function simulate(path, source=script, initial=null, build=fixtures.build) {
  assert.equal(colleague.el('.photo-zoom-scale').textContent,'100%');
  const lead=simulate('/staff',script,{id:'lead',name:'팀장',role:'lead'});await tick();
  lead.el('#assign-person').value='ji';
+ await click(lead,'assign');assert.doesNotMatch(lead.el('#dialog').innerHTML||'',/배정하기/);
+ vm.runInContext("S.ticket={...S.ticket,state:'waiting'}",lead.c);
  await click(lead,'assign');await tick();
  assert.match(lead.el('#assign-load').innerHTML,/오늘 처리 완료.*3건/);
  assert.match(lead.el('#assign-load').innerHTML,/대기 중.*2건/);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14243e"><title>ITOC | 클래식 · Ember PC 비교 32</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"><style>:root{--ink:#14243e;--muted:#576882;--line:#e0e7f0;--bg:#f2f5fa;--paper:#fff;--blue:#2456de;--nav:#101d34;--light:#eaf0ff;--r:15px;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#14243e"><title>ITOC | 클래식 · Ember 모바일 비교 33</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"><style>:root{--ink:#14243e;--muted:#576882;--line:#e0e7f0;--bg:#f2f5fa;--paper:#fff;--blue:#2456de;--nav:#101d34;--light:#eaf0ff;--r:15px;font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:wait;opacity:.5}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #6c91fb;outline-offset:3px}h1,h2,h3,p{margin:0}h1,h2,h3{overflow-wrap:anywhere;letter-spacing:-.045em}p{line-height:1.65}svg{width:18px;height:18px;flex-shrink:0;vertical-align:middle}.skip{position:absolute;left:12px;top:-100px;background:white;padding:12px;z-index:12}.skip:focus{top:10px}.boot{padding:10vw;font-size:28px;font-weight:900}.boot small{font-size:14px;color:var(--muted)}.muted{color:var(--muted)}.sm{font-size:12px}.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.035em}.eyebrow{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:#4263a1}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.between{justify-content:space-between}.stack{display:grid;gap:14px}.grow{flex:1}.spacer{height:20px}.hidden,[hidden]{display:none!important}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #cad6e9;background:#fff;color:var(--ink);font-size:13px;font-weight:700;border-radius:9px;padding:10px 14px;min-height:40px;text-align:center;text-decoration:none}.btn:hover{background:#eef3ff;text-decoration:none}.btn.primary{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 2px 5px #092b6920}.btn.primary:hover{background:#1744c5}.plain{border:0;background:none;color:var(--blue);padding:5px;font-weight:700;font-size:13px}.block{width:100%}.chip{flex:none;font-size:11px;padding:5px 8px;border-radius:6px;font-weight:740;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:#ecf1f9;color:#3d5373}.chip:before{content:"";width:6px;height:6px;border-radius:6px;background:currentColor}.chip.new{background:#fdebdc;color:#9a3d12}.chip.assigned,.chip.active{background:#e7efff;color:#2150c0}.chip.waiting,.chip.returned{background:#fff0d1;color:#80500d}.chip.done,.chip.final,.chip.closed{background:#dcf5ed;color:#146653}
 label.field{display:grid;gap:8px;font-size:13px;font-weight:700;min-width:0}input:not([type=checkbox]),textarea,select{width:100%;border:1px solid #ccd9ea;border-radius:9px;padding:11px 12px;background:#fff;color:var(--ink);min-width:0}textarea{resize:vertical;line-height:1.6;min-height:120px}input[type=checkbox]{accent-color:var(--blue)}small,summary{color:var(--muted)}summary{cursor:pointer;font-size:13px;font-weight:700}.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.formgrid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.check{display:flex;align-items:flex-start;gap:8px;color:var(--muted);font-size:12px;line-height:1.5}.check input{margin:2px 0}
@@ -2358,7 +2358,7 @@ body.hsf-comparison #profile-form .profile-form-footer{
  display:flex;align-items:center;justify-content:space-between;gap:12px
 }
 body.hsf-comparison #profile-form .profile-form-footer button{min-height:36px;padding:5px 12px}
-body.hsf-comparison #profile-form .profile-form-footer button:first-child{color:var(--muted)}
+body.hsf-comparison #profile-form .profile-form-footer button[data-act="logout"]{color:var(--muted)}
 @media (max-width:640px), (max-width:860px) and (max-height:520px) and (pointer:coarse){
  body.hsf-comparison #staff-detail .ticket-actionbar{display:none}
  body.hsf-comparison #staff-detail .it-phone-ticket-actions{
@@ -2531,6 +2531,94 @@ body.hsf-comparison .metric-ticket-link:hover{background:var(--staff-hover)}
 body.hsf-comparison .metric-ticket-link>.mono{font-size:11px;color:var(--muted)}
 body.hsf-comparison .metric-ticket-evidence{display:flex;flex-wrap:wrap;gap:4px;margin-inline-start:auto}
 body.hsf-comparison .metric-ticket-evidence span{background:var(--staff-field);padding:2px 6px;border-radius:4px;color:var(--muted);font-size:11px}
+/* Ember keeps bottom navigation and gets only a ticket-shaped Home control in the top-left. */
+body.hsf-comparison :is(.it-ember-phone-home,.it-collab-history){display:none}
+@media (max-width:640px), (max-width:860px) and (max-height:520px) and (pointer:coarse){
+ html[data-design="ember"] body.hsf-comparison .hn-topbar .it-ember-phone-home{
+  display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;
+  border-radius:50%;background:transparent;color:var(--hn-on-ink);cursor:pointer
+ }
+ html[data-design="ember"] body.hsf-comparison .it-ember-phone-home .hn-mascot{
+  display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--hn-ink);box-shadow:none
+ }
+ html[data-design="ember"] body.hsf-comparison .it-ember-phone-home svg{width:20px;height:20px}
+ body.hsf-comparison .it-collab-history{display:block;margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+ body.hsf-comparison .it-collab-history summary{min-height:44px;line-height:44px;font-weight:700;cursor:pointer}
+ body.hsf-comparison .it-collab-history .it-history-meta{gap:4px 10px;flex-wrap:wrap}
+ body.hsf-comparison .it-collab-history .metric-feedback-body{white-space:pre-wrap;overflow-wrap:anywhere}
+}
+/* Mobile edition: bring across the functional changes without using desktop-only rail layouts. */
+body.hsf-comparison :is(.phone-metric-people,.phone-feedback-items){display:none}
+@media (max-width:640px), (max-width:860px) and (max-height:520px) and (pointer:coarse){
+ html[data-design="classic"] body.hsf-comparison .hsf-profile-row{
+  grid-template-columns:minmax(0,1fr)
+ }
+ html[data-design="classic"][data-theme="dark"] body.hsf-comparison .hn-nav a[aria-current="page"]{
+  box-shadow:inset 2px 0 var(--it-fill)
+ }
+ body.hsf-comparison .staff-avatar{
+  --it-avatar-bg:var(--hn-ink);--it-avatar-ink:var(--hn-on-ink);--it-avatar-ring:var(--hn-ink)
+ }
+ html[data-design="ember"] body.hsf-comparison .staff-avatar{
+  --it-avatar-bg:var(--hn-ink);--it-avatar-ink:var(--hn-on-ink);--it-avatar-ring:var(--hn-ink);
+  border-radius:50% !important
+ }
+ html[data-design="ember"][data-theme="light"] body.hsf-comparison .it-mobile-tabs :is(a,.it-more)[aria-current="page"]{
+  background:var(--it-fill);color:#fff
+ }
+ body.hsf-comparison #profile-form .profile-form-footer button{min-height:44px}
+ body.hsf-comparison #main.queue-screen .queue-kpis{
+  grid-template-columns:repeat(6,minmax(0,1fr))
+ }
+ body.hsf-comparison #main.queue-screen .queue-kpis button.metric:nth-child(n){
+  grid-column:span 2;min-height:55px;padding:6px 4px;gap:4px;
+  border-inline-start:1px solid var(--line);border-block-start:0
+ }
+ body.hsf-comparison #main.queue-screen .queue-kpis button.metric:nth-child(n+4){
+  grid-column:span 3;border-block-start:1px solid var(--line)
+ }
+ body.hsf-comparison #main.queue-screen .queue-kpis button.metric:is(:first-child,:nth-child(4)){
+  border-inline-start:0
+ }
+ html[data-design="ember"] body.hsf-comparison #main.queue-screen .queue-kpis button.metric:nth-child(n){
+  background:var(--hn-bg-panel);border:1px solid var(--line)
+ }
+ html[data-design="ember"] body.hsf-comparison #main.queue-screen .queue-kpis button.metric[aria-pressed="true"]{
+  background:var(--hn-bg-select);border-color:var(--it-edge)
+ }
+ body.hsf-comparison #main.queue-screen .queue-kpis button.metric .metric-label{font-size:11px}
+ body.hsf-comparison #main.queue-screen .queue-kpis button.metric strong{font-size:20px}
+ body.hsf-comparison #main.queue-screen .queue-list-filters{--queue-control-height:44px}
+ body.hsf-comparison #main.queue-screen .queue-list-filters .queue-mine{
+  align-items:center;align-self:stretch;min-height:44px;padding:0
+ }
+ body.hsf-comparison #main.queue-screen :is(#query,#issue-filter){font-size:16px}
+ body.hsf-comparison #main.queue-screen .queue-search-tools{flex:1 1 min(100%,215px);gap:8px}
+ body.hsf-comparison #staff-chat-content .compose .compose-mode-fixed{
+  font-size:11px;white-space:nowrap;padding-inline:5px
+ }
+ body.hsf-comparison #staff-chat-window .it-chat-photo-open{touch-action:manipulation;min-height:44px}
+ body.hsf-comparison :is(.desktop-metric-people,.desktop-feedback-items){display:none}
+ body.hsf-comparison .phone-metric-people{display:grid;gap:8px}
+ body.hsf-comparison .phone-metric-person{
+  min-width:0;border:1px solid var(--line);border-radius:10px;padding:0 10px 9px;background:var(--staff-field)
+ }
+ body.hsf-comparison .phone-metric-person>.metric-person-toggle{
+  width:100%;justify-content:space-between;min-height:44px;margin:0;padding:4px 1px
+ }
+ body.hsf-comparison .phone-metric-values{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0
+ }
+ body.hsf-comparison .phone-metric-values dt{color:var(--muted);font-size:11px}
+ body.hsf-comparison .phone-metric-values dd{margin:1px 0 0;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+ body.hsf-comparison .phone-metric-tickets{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
+ body.hsf-comparison .phone-metric-tickets .metric-ticket-link{min-height:44px}
+ body.hsf-comparison .phone-metric-tickets .metric-ticket-link b{min-width:0;overflow-wrap:anywhere}
+ body.hsf-comparison .phone-feedback-items{display:grid;gap:8px;list-style:none;padding:0;margin:0}
+ body.hsf-comparison .phone-feedback-items>li{min-width:0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--staff-field)}
+ body.hsf-comparison .phone-feedback-items p{margin:6px 0;font-size:13px}
+ body.hsf-comparison .phone-feedback-items .btn{min-height:44px;text-align:left}
+}
 </style></head>
 <body class="hsf-comparison"><div id="hsf-mount"></div><a class="skip" href="#main">본문으로 이동</a><div id="app" aria-busy="true"><div class="boot">ITOC <small>1.4.26 화면 파일 불러오는 중</small></div></div><div id="toast" role="status" aria-live="polite"></div><dialog id="request-dialog" class="request-dialog" aria-labelledby="request-title"></dialog><dialog id="dialog"></dialog><aside id="floating-photo" class="floating-photo" role="region" hidden></aside><section id="staff-chat-window" class="staff-chat-window" role="dialog" aria-labelledby="staff-chat-title" hidden></section><script>const FIXTURES={"team": [{"id": "ji", "name": "김지우", "role": "agent", "real_name": "김지우", "photo_url": null}, {"id": "lead", "name": "이서윤", "role": "lead", "real_name": "이서윤", "photo_url": null}, {"id": "min", "name": "박민준", "role": "agent", "real_name": "박민준", "photo_url": null}], "seats": [{"id": 7, "ip": "198.51.100.102", "asset": "RECEPTION-PC-01", "name": "강다은", "dept": "안내팀", "building": "본관", "floor": "1층", "zone": "A", "seat": "A-01"}, {"id": 8, "ip": "198.51.100.103", "asset": "RECEPTION-PC-02", "name": "", "dept": "안내팀", "building": "본관", "floor": "1층", "zone": "A", "seat": "A-02"}, {"id": 9, "ip": "198.51.100.105", "asset": "GENERAL-PC-01", "name": "윤서연", "dept": "총무팀", "building": "본관", "floor": "1층", "zone": "B", "seat": "B-01"}, {"id": 10, "ip": "198.51.100.106", "asset": "GENERAL-PC-02", "name": "", "dept": "총무팀", "building": "본관", "floor": "1층", "zone": "B", "seat": "B-02"}, {"id": 11, "ip": "198.51.100.108", "asset": "SUPPORT-PC-01", "name": "문지안", "dept": "고객지원팀", "building": "본관", "floor": "1층", "zone": "C", "seat": "C-01"}, {"id": 12, "ip": "198.51.100.109", "asset": "SUPPORT-PC-02", "name": "", "dept": "고객지원팀", "building": "본관", "floor": "1층", "zone": "C", "seat": "C-02"}, {"id": 13, "ip": "198.51.100.111", "asset": "HR-PC-01", "name": "서현우", "dept": "인사팀", "building": "본관", "floor": "2층", "zone": "A", "seat": "A-01"}, {"id": 14, "ip": "198.51.100.112", "asset": "HR-PC-02", "name": "", "dept": "인사팀", "building": "본관", "floor": "2층", "zone": "A", "seat": "A-02"}, {"id": 15, "ip": "198.51.100.114", "asset": "SALES-PC-01", "name": "송유나", "dept": "영업팀", "building": "본관", "floor": "2층", "zone": "B", "seat": "B-01"}, {"id": 16, "ip": "198.51.100.115", "asset": "SALES-PC-02", "name": "", "dept": "영업팀", "building": "본관", "floor": "2층", "zone": "B", "seat": "B-02"}, {"id": 17, "ip": "198.51.100.117", "asset": "SECURITY-PC-01", "name": "조민재", "dept": "보안팀", "building": "본관", "floor": "2층", "zone": "C", "seat": "C-01"}, {"id": 18, "ip": "198.51.100.118", "asset": "SECURITY-PC-02", "name": "", "dept": "보안팀", "building": "본관", "floor": "2층", "zone": "C", "seat": "C-02"}, {"id": 1, "ip": "192.0.2.11", "asset": "PC-FIN-11", "name": "정하린", "dept": "재무팀", "building": "본관", "floor": "3층", "zone": "A", "seat": "A-01"}, {"id": 2, "ip": "192.0.2.12", "asset": "PC-FIN-12", "name": "한유진", "dept": "재무팀", "building": "본관", "floor": "3층", "zone": "A", "seat": "A-02"}, {"id": 3, "ip": "192.0.2.21", "asset": "PC-OPS-21", "name": "김도윤", "dept": "운영팀", "building": "본관", "floor": "3층", "zone": "B", "seat": "B-01"}, {"id": 4, "ip": "192.0.2.22", "asset": "PR-OPS-22", "name": "", "dept": "운영팀", "building": "본관", "floor": "3층", "zone": "B", "seat": "B-02"}, {"id": 5, "ip": "192.0.2.31", "asset": "PC-DS-31", "name": "이채원", "dept": "디자인팀", "building": "본관", "floor": "3층", "zone": "C", "seat": "C-01"}, {"id": 6, "ip": "192.0.2.32", "asset": "PC-DS-32", "name": "최서아", "dept": "디자인팀", "building": "본관", "floor": "3층", "zone": "C", "seat": "C-02"}], "metrics": {"period": "week", "date": "2026-12-21", "from_day": "2026-12-21", "to_day": "2026-12-27", "stop_day": "2026-12-28", "received": 7, "team": [{"name": "김지우", "completed": 2, "closed": 2, "auto_closed": 0, "minutes": 0.0}, {"name": "박민준", "completed": 1, "closed": 1, "auto_closed": 1, "minutes": 0.0}, {"name": "이서윤", "completed": 0, "closed": 0, "auto_closed": 0, "minutes": null}], "completed": 3, "closed": 3, "auto_closed": 1, "issues": [{"issue": null, "n": 7, "label": "미분류"}]}, "actor": null, "demo": true, "issues": {"network": "네트워크·인터넷", "account": "계정·로그인", "permission": "권한·접근", "device": "PC·장비", "printer": "프린터·스캔", "software": "프로그램·업데이트", "server": "서버·공유 폴더", "other": "기타"}, "build": "1.4.26", "tickets": [{"id": 7, "title": "업무 PC 재부팅 후 로그인 불가", "body": "계정 상태를 확인하고 로그인 방법을 안내했습니다.", "state": "closed", "assignee": "ji", "created": "2026-12-21T11:45:04+09:00", "updated": "2026-12-21T11:45:04+09:00", "done_at": "2026-12-21T11:45:04+09:00", "closed_at": "2026-12-21T11:45:04+09:00", "by_done": "ji", "solution": "계정 상태를 확인하고 로그인 방법을 안내했습니다.", "issue": null, "assigned_at": null, "assignee_name": "김지우", "closed_by": null, "status": "종결", "ip": "192.0.2.12", "place": {"id": 2, "ip": "192.0.2.12", "asset": "PC-FIN-12", "name": "한유진", "dept": "재무팀", "building": "본관", "floor": "3층", "zone": "A", "seat": "A-02"}, "name": "한유진", "dept": "재무팀", "phone": "", "unread": 0, "issue_label": "미분류", "feedback": null, "posts": [{"id": 7, "side": "event", "author": "시스템", "body": "요청이 접수되었습니다.", "created": "2026-12-21T11:45:04+09:00", "author_uid": null}], "files": []}, {"id": 6, "title": "회의실 와이파이 연결 문의", "body": "무선 설정을 갱신하고 연결을 확인했습니다.", "state": "closed", "assignee": "ji", "created": "2026-12-21T12:28:04+09:00", "updated": "2026-12-21T12:28:04+09:00", "done_at": "2026-12-21T12:28:04+09:00", "closed_at": "2026-12-21T12:28:04+09:00", "by_done": "ji", "solution": "무선 설정을 갱신하고 연결을 확인했습니다.", "issue": null, "assigned_at": null, "assignee_name": "김지우", "closed_by": null, "status": "종결", "ip": "192.0.2.21", "place": {"id": 3, "ip": "192.0.2.21", "asset": "PC-OPS-21", "name": "김도윤", "dept": "운영팀", "building": "본관", "floor": "3층", "zone": "B", "seat": "B-01"}, "name": "김도윤", "dept": "운영팀", "phone": "", "unread": 0, "issue_label": "미분류", "feedback": null, "posts": [{"id": 6, "side": "event", "author": "시스템", "body": "요청이 접수되었습니다.", "created": "2026-12-21T12:28:04+09:00", "author_uid": null}], "files": []}, {"id": 5, "title": "모니터가 가끔 깜빡입니다", "body": "외장 모니터 케이블을 교체한 뒤 정상 작동을 확인했습니다.", "state": "closed", "assignee": "min", "created": "2026-12-21T13:11:04+09:00", "updated": "2026-12-21T16:15:04+09:00", "done_at": "2026-12-21T13:11:04+09:00", "closed_at": "2026-12-21T16:15:04+09:00", "by_done": "min", "solution": "외장 모니터 케이블을 교체한 뒤 정상 작동을 확인했습니다.", "issue": null, "assigned_at": null, "assignee_name": "박민준", "closed_by": "auto", "status": "종결", "ip": "192.0.2.32", "place": {"id": 6, "ip": "192.0.2.32", "asset": "PC-DS-32", "name": "최서아", "dept": "디자인팀", "building": "본관", "floor": "3층", "zone": "C", "seat": "C-02"}, "name": "최서아", "dept": "디자인팀", "phone": "", "unread": 0, "issue_label": "미분류", "feedback": null, "posts": [{"id": 5, "side": "event", "author": "시스템", "body": "요청이 접수되었습니다.", "created": "2026-12-21T13:11:04+09:00", "author_uid": null}, {"id": 8, "side": "event", "author": "시스템", "body": "확인 대기 1시간이 지나 티켓이 자동 종결되었습니다.", "created": "2026-12-21T16:15:04+09:00", "author_uid": null}], "files": []}, {"id": 4, "title": "새 프로젝트 공유 폴더가 필요합니다", "body": "디자인 프로젝트 자료용 폴더를 만들어 주세요.", "state": "assigned", "assignee": "ji", "created": "2026-12-21T13:54:04+09:00", "updated": "2026-12-21T13:54:04+09:00", "done_at": null, "closed_at": null, "by_done": null, "solution": null, "issue": null, "assigned_at": null, "assignee_name": "김지우", "closed_by": null, "status": "배정", "ip": "192.0.2.31", "place": {"id": 5, "ip": "192.0.2.31", "asset": "PC-DS-31", "name": "이채원", "dept": "디자인팀", "building": "본관", "floor": "3층", "zone": "C", "seat": "C-01"}, "name": "이채원", "dept": "디자인팀", "phone": "", "unread": 0, "issue_label": "미분류", "feedback": null, "posts": [{"id": 4, "side": "event", "author": "시스템", "body": "요청이 접수되었습니다.", "created": "2026-12-21T13:54:04+09:00", "author_uid": null}], "files": []}, {"id": 3, "title": "업무용 프린터 인쇄가 멈춰요", "body": "대기열에는 들어가는데 출력이 되지 않습니다.", "state": "active", "assignee": "min", "created": "2026-12-21T14:37:04+09:00", "updated": "2026-12-21T14:37:04+09:00", "done_at": null, "closed_at": null, "by_done": null, "solution": null, "issue": "printer", "assigned_at": null, "assignee_name": "박민준", "closed_by": null, "status": "처리 중", "ip": "192.0.2.22", "place": {"id": 4, "ip": "192.0.2.22", "asset": "PR-OPS-22", "name": "", "dept": "운영팀", "building": "본관", "floor": "3층", "zone": "B", "seat": "B-02"}, "name": "", "dept": "운영팀", "phone": "", "unread": 0, "issue_label": "프린터·스캔", "feedback": null, "posts": [{"id": 3, "side": "event", "author": "시스템", "body": "요청이 접수되었습니다.", "created": "2026-12-21T14:37:04+09:00", "author_uid": null}, {"id": 100, "side": "agent", "author": "박민준", "author_uid": "min", "body": "모의 대화입니다. 화면에 나온 오류를 확인하고 있습니다.", "created": "2026-12-21T14:37:04+09:00"}, {"id": 101, "side": "guest", "author": "요청자", "body": "프린터 화면에 용지 걸림 표시가 떠요.", "created": "2026-12-21T14:37:04+09:00"}, {"id": 102, "side": "guest", "author": "요청자", "body": "용지를 빼도 같은 표시가 나옵니다.", "created": "2026-12-21T14:37:04+09:00"}], "files": [{"id": 991, "name": "가상-오류화면-01.svg"}, {"id": 992, "name": "가상-오류화면-02.svg"}]}, {"id": 2, "title": "문서 공유 폴더에 접속이 안 됩니다", "body": "재무팀 공용 폴더가 오전부터 열리지 않습니다. 확인 부탁드립니다.", "state": "new", "assignee": null, "created": "2026-12-21T15:20:04+09:00", "updated": "2026-12-21T15:20:04+09:00", "done_at": null, "closed_at": null, "by_done": null, "solution": null, "issue": null, "assigned_at": null, "assignee_name": null, "closed_by": null, "status": "미배정", "ip": "192.0.2.11", "place": {"id": 1, "ip": "192.0.2.11", "asset": "PC-FIN-11", "name": "정하린", "dept": "재무팀", "building": "본관", "floor": "3층", "zone": "A", "seat": "A-01"}, "name": "정하린", "dept": "재무팀", "phone": "", "unread": 0, "issue_label": "미분류", "feedback": null, "posts": [{"id": 2, "side": "event", "author": "시스템", "body": "요청이 접수되었습니다.", "created": "2026-12-21T15:20:04+09:00", "author_uid": null}], "files": []}, {"id": 1, "title": "회의실 화면 공유가 안 돼요", "body": "HDMI를 연결해도 회의실 화면에 신호 없음이 표시됩니다.", "state": "new", "assignee": null, "created": "2026-12-21T16:03:04+09:00", "updated": "2026-12-21T16:03:04+09:00", "done_at": null, "closed_at": null, "by_done": null, "solution": null, "issue": null, "assigned_at": null, "assignee_name": null, "closed_by": null, "status": "미배정", "ip": "192.0.2.21", "place": {"id": 3, "ip": "192.0.2.21", "asset": "PC-OPS-21", "name": "김도윤", "dept": "운영팀", "building": "본관", "floor": "3층", "zone": "B", "seat": "B-01"}, "name": "김도윤", "dept": "운영팀", "phone": "", "unread": 0, "issue_label": "미분류", "feedback": null, "posts": [{"id": 1, "side": "event", "author": "시스템", "body": "요청이 접수되었습니다.", "created": "2026-12-21T16:03:04+09:00", "author_uid": null}], "files": []}], "previewTicket": 3, "previewAssignee": "min", "pictures": {"991": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDMwIj4KICAgIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNDMwIiBmaWxsPSIjZThlZmZjIi8+PHJlY3QgeD0iNDkiIHk9IjYxIiB3aWR0aD0iNjIyIiBoZWlnaHQ9IjMwMyIgcng9IjIwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiNjYWQ5ZWQiLz4KICAgIDxwYXRoIGQ9Ik01MCA4MWEyMCAyMCAwIDAgMSAyMC0yMGg1ODJhMjAgMjAgMCAwIDEgMTkgMjB2NDdINTBaIiBmaWxsPSIjMjc1ZGU0Ii8+CiAgICA8dGV4dCB4PSI4MiIgeT0iMTA1IiBmaWxsPSJ3aGl0ZSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiPklUT0MgLyBTQU1QTEUgQ0FQVFVSRTwvdGV4dD4KICAgIDxjaXJjbGUgY3g9IjE1NCIgY3k9IjIyNSIgcj0iNDMiIGZpbGw9IiMyNzVkZTQiLz48dGV4dCB4PSIxNDMiIHk9IjI0MyIgZmlsbD0id2hpdGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ4Ij4hPC90ZXh0PgogICAgPHRleHQgeD0iMjIyIiB5PSIyMjAiIGZpbGw9IiMxODI4NDQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIzMiI+UFJJTlRFUiBPRkZMSU5FPC90ZXh0PgogICAgPHRleHQgeD0iMjIzIiB5PSIyNjMiIGZpbGw9IiM1MzY3ODIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE3Ij5DSEVDSyBUSEUgQ09OTkVDVElPTjwvdGV4dD48L3N2Zz4=", "992": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDMwIj4KICAgIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNDMwIiBmaWxsPSIjZThlZmZjIi8+PHJlY3QgeD0iNDkiIHk9IjYxIiB3aWR0aD0iNjIyIiBoZWlnaHQ9IjMwMyIgcng9IjIwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiNjYWQ5ZWQiLz4KICAgIDxwYXRoIGQ9Ik01MCA4MWEyMCAyMCAwIDAgMSAyMC0yMGg1ODJhMjAgMjAgMCAwIDEgMTkgMjB2NDdINTBaIiBmaWxsPSIjNzg0OWFmIi8+CiAgICA8dGV4dCB4PSI4MiIgeT0iMTA1IiBmaWxsPSJ3aGl0ZSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiPklUT0MgLyBTQU1QTEUgQ0FQVFVSRTwvdGV4dD4KICAgIDxjaXJjbGUgY3g9IjE1NCIgY3k9IjIyNSIgcj0iNDMiIGZpbGw9IiM3ODQ5YWYiLz48dGV4dCB4PSIxNDMiIHk9IjI0MyIgZmlsbD0id2hpdGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ4Ij4hPC90ZXh0PgogICAgPHRleHQgeD0iMjIyIiB5PSIyMjAiIGZpbGw9IiMxODI4NDQiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIzMiI+UFJJTlQgSk9CIFBBVVNFRDwvdGV4dD4KICAgIDx0ZXh0IHg9IjIyMyIgeT0iMjYzIiBmaWxsPSIjNTM2NzgyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNyI+Q0hFQ0sgVEhFIFBBUEVSIFRSQVk8L3RleHQ+PC9zdmc+"}, "opsPreview": [{"kind": "ticket", "ref": 3, "action": "처리 시작", "created": "2026-12-21T15:38:00+09:00", "total": 3, "events": [{"action": "처리 시작", "actor": "박민준", "created": "2026-12-21T15:38:00+09:00"}, {"action": "담당 배정", "actor": "이서윤", "created": "2026-12-21T15:33:00+09:00"}, {"action": "접수", "actor": "요청자", "created": "2026-12-21T15:31:00+09:00"}]}, {"kind": "report", "ref": 14, "action": "전체 실적 보고서 생성", "created": "2026-12-21T15:05:00+09:00", "total": 1, "events": [{"action": "전체 실적 보고서 생성", "actor": "이서윤", "created": "2026-12-21T15:05:00+09:00"}]}]};
 // This adapter never makes a network request. All data are synthetic and reset on refresh.
@@ -2767,7 +2855,7 @@ window.fetch=async function(url,opt={}){
  }
  return no('설치 없이 보는 예시에서는 제공되지 않습니다.',404);
 };
-document.title='ITOC | 클래식 · Ember PC 비교 32';
+document.title='ITOC | 클래식 · Ember 모바일 비교 33';
 document.addEventListener('click',e=>{
  const link=e.target.closest('a[href^="/api/"]');if(!link)return;
  e.preventDefault();
@@ -2889,6 +2977,7 @@ function renderList(){
  const el=q('#ticket-list');if(!el)return;
  const list=S.mode==='staff'?(S.page==='collab'?openRequests():subset(S.list)):S.list;
  el.innerHTML=list.map(S.mode==='staff'&&S.page==='collab'?collabRow:ticketRow).join('')||empty(S.page==='collab'?'열려 있는 피드백 요청이 없습니다.':S.mode==='staff'?'조건에 맞는 요청이 없습니다.':'이 브라우저에서 열어 본 요청이 없습니다.');
+ if(S.mode==='staff'&&S.page==='collab')paintCollabHistory();
 }
 const wire='<svg class="wire" viewBox="0 0 560 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="g" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0v22" fill="none" stroke="#94b0ff" stroke-opacity=".16"/></pattern><linearGradient id="f"><stop stop-color="#3d6aff" stop-opacity="0"/><stop offset="1" stop-color="#3d6aff" stop-opacity=".38"/></linearGradient></defs><path fill="url(#g)" d="M0 0h560v260H0z"/><path fill="url(#f)" d="M0 0h560v260H0z"/><g fill="none" stroke="#a8c4ff" stroke-width="1.6"><path opacity=".55" d="M70 202h98l54-56h110m80-28h56l46-46h46m-148 90h44l42 42h62M94 87h114l28 28h96"/><path d="M326 97h113v23a12 12 0 1 0 0 24v23H326v-23a12 12 0 1 0 0-24z" fill="#2e56b1"/><path opacity=".8" stroke-dasharray="4 5" d="M401 101v61"/><path d="m349 132 10 10 19-21"/></g><g fill="#bdd2ff"><circle cx="168" cy="202" r="4"/><circle cx="208" cy="87" r="4"/><circle cx="514" cy="72" r="4"/><circle cx="498" cy="204" r="4"/></g></svg>';
 function portal(){
@@ -2966,20 +3055,18 @@ function applyTeam(team){
 function profileButton(){
  return '<div class="hsf-profile-row"><button type="button" class="hsf-profile-id hsf-profile-edit" data-act="profile" aria-label="'+h(profileLabel(S.actor))+' · 내 프로필 편집" title="'+h(profileLabel(S.actor))+' · 프로필 편집">'+
         staffAvatar(S.actor.photo_url,S.actor.name)+'<span class="profile-identity"><b>'+h(profileLabel(S.actor))+'</b><small>'+
-        (S.actor.role==='lead'?'인프라 팀장':'인프라 담당자')+'</small></span></button>'+
-        iconBtn('logout','로그아웃','logout','hsf-profile-tool hsf-logout')+'</div>';
+        (S.actor.role==='lead'?'인프라 팀장':'인프라 담당자')+'</small></span></button></div>';
 }
 function profileDialog(){
  if(!S.actor)return;
- const desktop=!itPhone();
  formDialog('내 프로필 편집','<div class="profile-preview row" id="profile-preview">'+staffAvatar(S.actor.photo_url,S.actor.name)+'</div>'+
   field('닉네임','name','','required maxlength="80" id="profile-name" value="'+h(S.actor.name)+'"')+
   '<p class="profile-legal sm"><b>본명</b> '+h(S.actor.real_name||'미등록 · 서버 관리자에게 등록을 요청하세요.')+'</p>'+
   '<label class="field">프로필 사진<input id="profile-photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>'+
   '<p class="sm muted">PNG, JPG, WebP · 최대 8 MB</p>'+
   (S.actor.photo_url?'<label class="check"><input id="profile-remove" type="checkbox" name="remove_photo" value="1">현재 사진 지우기</label>':'')+
-  '<p class="sm muted">운영자에게는 닉네임과 본명이 함께 보입니다. 이 화면에서는 본명을 변경할 수 없어요.</p>','profile-form','저장',desktop?btn('logout','로그아웃','','logout'):'');
- q('#profile-name',D)?.focus();
+  '<p class="sm muted">운영자에게는 닉네임과 본명이 함께 보입니다. 이 화면에서는 본명을 변경할 수 없어요.</p>','profile-form','저장',btn('logout','로그아웃','','logout'));
+ (itPhone()?q('[data-act="close-dialog"]',D):q('#profile-name',D))?.focus({preventScroll:true});
 }
 function clearProfilePreview(){
  if(profilePreviewUrl){URL.revokeObjectURL(profilePreviewUrl);profilePreviewUrl=''}
@@ -3097,14 +3184,13 @@ function openPhoneMore(){
  const option=(act,body,text,sub='')=>'<button class="it-account-option" type="button" data-act="'+act+'">'+body+'<span><b>'+h(text)+'</b>'+(sub?'<small>'+h(sub)+'</small>':'')+'</span></button>';
  D.innerHTML='<section class="stack it-phone-more"><header class="row between"><h2>더보기</h2>'+iconBtn('close-dialog','닫기','close','btn')+'</header>'+
    option('profile',staffAvatar(S.actor.photo_url,S.actor.name),who,role+' · 프로필 편집')+
-   (S.actor.role==='lead'?option('phone-operations',icon('history'),'운영 이력'):'')+
-   option('logout',icon('logout'),'로그아웃')+'</section>';
+   (S.actor.role==='lead'?option('phone-operations',icon('history'),'운영 이력'):'')+'</section>';
  D.setAttribute('aria-label','더보기');D.showModal();
 }
 function staffPage(){
  const page=pages.find(p=>p[0]===S.page);
  return '<div class="frame hsf-app-frame"><main class="workspace'+(S.page==='queue'?' queue-screen':'')+'" id="main"><div class="hsf-pagehead">'+
- '<div><div class="eyebrow">ITOC · PC 시안 32</div><h1>'+page[1]+'</h1></div>'+
+ '<div><div class="eyebrow">ITOC · 모바일 시안 34</div><h1>'+page[1]+'</h1></div>'+
  '<div class="row hsf-product-actions"><button class="btn hsf-role" type="button" data-hsf-role aria-label="시안 역할 전환">'+
  (S.actor.role==='lead'?'팀장 시점':'담당자 시점')+' · 전환</button></div></div>'+
  ({queue,collab,seats,metrics,reports,operations}[S.page])()+'</main>'+emberTabs()+'</div>';
@@ -3134,8 +3220,26 @@ function collabRow(t){
  const info=t.feedback;
  return '<button type="button" class="ticketrow '+(t.id===S.id?'selected':'')+'" data-act="ticket:'+t.id+'"><span class="row between"><span class="mono sm muted">'+code(t.id)+'</span><span class="chip active">답변 '+info.replies+'</span></span><strong>'+h(t.title)+'</strong><span class="collab-excerpt">'+h(info.question)+'</span><span class="row between sm muted"><span>'+operatorBadge(info.requester,info.requester_name)+'</span><span>'+when(info.created)+'</span></span></button>'
 }
+function collabFeedbackRows(){
+ if(S.mode!=='staff'||!S.actor)return [];
+ return S.list.flatMap(t=>(t.posts||[]).filter(p=>p.side==='feedback-reply'&&!p.deleted_at)
+  .map(p=>({id:p.id,tid:t.id,title:t.title,author:operatorName(p.author_uid,p.author),created:p.created,body:p.body})))
+  .sort((a,b)=>Date.parse(b.created)-Date.parse(a.created)||b.id-a.id);
+}
+function paintCollabHistory(){
+ const panel=q('#collab-feedback-history');
+ if(!panel)return;
+ const rows=collabFeedbackRows(), signature=JSON.stringify(rows);
+ if(panel.dataset.rows===signature)return;
+ panel.dataset.rows=signature;
+ q('summary',panel).textContent='피드백 내역 ('+rows.length+'건)';
+ q('.it-history-rows',panel).innerHTML=rows.length?'<ul class="phone-feedback-items">'+rows.map(x=>
+  '<li><div class="row between it-history-meta"><b>'+h(x.author)+'</b><time class="sm muted" datetime="'+h(x.created)+'">'+h(metricLocalTime(x.created))+'</time></div>'+
+  '<p class="metric-feedback-body">'+h(x.body)+'</p>'+btn('collab-history-ticket:'+x.tid,h(code(x.tid)+' · '+x.title))+'</li>').join('')+
+  '</ul>':empty('등록된 피드백 답변이 없습니다.');
+}
 function collab(){
- return '<div class="console it-mobile-flow" data-phone-pane="'+phonePane+'"><section class="panel">'+title('피드백 요청')+'<div id="ticket-list" class="ticketlist"></div></section><section id="staff-detail">'+btn('phone-ticket-list','목록으로','it-phone-back')+(S.ticket?detail(S.ticket,true):'<div class="panel">'+empty('왼쪽에서 협업 요청을 선택하세요.')+'</div>')+'</section></div>'
+ return '<div class="console it-mobile-flow" data-phone-pane="'+phonePane+'"><section class="panel">'+title('피드백 요청')+'<div id="ticket-list" class="ticketlist"></div><details class="it-collab-history" id="collab-feedback-history" open><summary>피드백 내역</summary><div class="it-history-rows"></div></details></section><section id="staff-detail">'+btn('phone-ticket-list','목록으로','it-phone-back')+(S.ticket?detail(S.ticket,true):'<div class="panel">'+empty('왼쪽에서 협업 요청을 선택하세요.')+'</div>')+'</section></div>'
 }
 function operations(){
  const rows=S.operations||[];
@@ -3308,8 +3412,7 @@ function mountChatPhotos(t){
  if(!box||!items.length)return;
  let at=0;
  const thumbnail='<img alt="" decoding="async">';
- const photoControl=itPhone()?thumbnail:
-  '<button type="button" class="it-chat-photo-open" aria-label="사진 작업창에서 확대">'+thumbnail+'</button>';
+ const photoControl='<button type="button" class="it-chat-photo-open" aria-label="사진 작업창에서 확대">'+thumbnail+'</button>';
  box.innerHTML='<summary>첨부 사진 ('+items.length+')</summary><div class="it-chat-photo-view" data-single="'+(items.length===1)+'">'+
  (items.length>1?'<button type="button" class="btn" data-photo-step="-1" aria-label="이전 사진">'+icon('prev')+'</button>':'')+
  '<figure>'+photoControl+'<figcaption aria-live="polite"></figcaption></figure>'+
@@ -3328,7 +3431,7 @@ function mountChatPhotos(t){
  box.addEventListener('toggle',paint);
  box.addEventListener('click',e=>{
   const open=e.target.closest('.it-chat-photo-open');
-  if(open&&!itPhone()&&S.ticket?.id===t.id&&staffWindow.id===t.id){
+  if(open&&S.ticket?.id===t.id&&staffWindow.id===t.id){
    openGallery(items,open,{index:at,zoom:true});return;
   }
   const dir=Number(e.target.closest('[data-photo-step]')?.dataset.photoStep);
@@ -3469,7 +3572,9 @@ function firstMetricDay(){
 function metricParams(from=S.metricFrom||firstMetricDay(),to=S.metricTo||day()){return '?'+new URLSearchParams({from,to}).toString()}
 function metricFeedbackHistory(rows){
  return '<details class="panel metric-feedback"><summary>피드백 내역 ('+rows.length+'건)</summary>'+
-  (rows.length?'<div class="tablewrap"><table><thead><tr><th>작성자</th><th>답변 일시</th><th>티켓</th><th>피드백 답변</th></tr></thead><tbody>'+
+  (rows.length?'<ul class="phone-feedback-items">'+rows.map(x=>'<li><div class="row between"><b>'+h(x.author)+'</b><time class="sm muted" datetime="'+h(x.created)+'">'+h(metricLocalTime(x.created))+'</time></div>'+
+    '<p class="metric-feedback-body">'+h(x.body)+'</p>'+btn('jump-ticket:'+x.tid,h(code(x.tid)+' · '+x.title))+'</li>').join('')+'</ul>'+
+   '<div class="tablewrap desktop-feedback-items"><table><thead><tr><th>작성자</th><th>답변 일시</th><th>티켓</th><th>피드백 답변</th></tr></thead><tbody>'+
    rows.map(x=>'<tr><td>'+h(x.author)+'</td><td>'+h(metricLocalTime(x.created))+'</td><td>'+
     btn('jump-ticket:'+x.tid,h(code(x.tid)+' · '+x.title))+'</td><td class="metric-feedback-body">'+h(x.body)+'</td></tr>').join('')+
    '</tbody></table></div>':empty('이 기간에 등록된 피드백 답변이 없습니다.'))+'</details>';
@@ -3535,20 +3640,32 @@ function downloadMetrics(m){
  a.click();setTimeout(()=>URL.revokeObjectURL(href),30000);
 }
 
-function metricPersonRow(x,max){
- const expanded=S.metricPerson===x.id, id=h(x.id), region='metric-tickets-'+id;
+function metricTicketList(x){
  const rows=(x.tickets||[]).map(t=>{
   const evidence=[t.completed?'처리 완료':'',t.closed?(t.auto_closed?'자동 종결':'종결'):'',t.feedback_count?'피드백 '+t.feedback_count+'건':''].filter(Boolean);
   return '<li><button type="button" class="metric-ticket-link" data-act="jump-ticket:'+t.id+'">'+
    '<span class="mono">'+code(t.id)+'</span><b>'+h(t.title)+'</b><span class="metric-ticket-evidence">'+evidence.map(e=>'<span>'+h(e)+'</span>').join('')+'</span></button></li>';
  }).join('');
+ return rows?'<ul aria-label="'+h(x.name)+' 실적에 포함된 티켓">'+rows+'</ul>':empty('선택한 기간에 실적에 포함된 티켓이 없습니다.');
+}
+function metricPersonRow(x,max){
+ const expanded=S.metricPerson===x.id, id=h(x.id), region='metric-tickets-'+id;
  return '<tr class="metric-person-row" data-act="metric-person:'+id+'"><td>'+
   '<button type="button" class="metric-person-toggle" data-act="metric-person:'+id+'" data-metric-person="'+id+'" aria-expanded="'+expanded+'" aria-controls="'+region+'">'+
   h(x.name)+'<span class="metric-chevron" aria-hidden="true"></span></button></td>'+
   '<td class="performance-cell">'+x.completed+'건<progress class="bar" max="'+max+'" value="'+x.completed+'" aria-label="'+h(x.name)+' 완료 건수"></progress></td>'+
   '<td>'+x.closed+'건</td><td>'+(x.auto_closed||0)+'건</td><td>'+(x.minutes==null?'—':Math.round(x.minutes)+'분')+'</td><td>'+(x.feedback_count||0)+'건</td></tr>'+
   '<tr class="metric-ticket-row" id="'+region+'" data-metric-tickets="'+id+'"'+(expanded?'':' hidden')+'><td colspan="6">'+
-  (rows?'<ul aria-label="'+h(x.name)+' 실적에 포함된 티켓">'+rows+'</ul>':empty('선택한 기간에 실적에 포함된 티켓이 없습니다.'))+'</td></tr>';
+  metricTicketList(x)+'</td></tr>';
+}
+function phoneMetricPerson(x){
+ const expanded=S.metricPerson===x.id,id=h(x.id),region='phone-metric-tickets-'+id;
+ const values=[['처리 완료',x.completed+'건'],['종결 합계',x.closed+'건'],['자동 종결',(x.auto_closed||0)+'건'],
+  ['평균 완료 소요',x.minutes==null?'—':Math.round(x.minutes)+'분'],['피드백 답변',(x.feedback_count||0)+'건']];
+ return '<article class="phone-metric-person"><button class="metric-person-toggle" type="button" data-act="metric-person:'+id+
+  '" data-metric-person="'+id+'" aria-expanded="'+expanded+'" aria-controls="'+region+'"><b>'+h(x.name)+'</b><span class="metric-chevron" aria-hidden="true"></span></button>'+
+  '<dl class="phone-metric-values">'+values.map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'+
+  '<div class="metric-ticket-row phone-metric-tickets" id="'+region+'"'+(expanded?'':' hidden')+'>'+metricTicketList(x)+'</div></article>';
 }
 function paintMetricPerson(){
  for(const toggle of document.querySelectorAll('[data-metric-person]')){
@@ -3569,7 +3686,7 @@ function metrics(){
  '<div class="kpis metrics-kpis">'+[['접수 건수',m.received],['처리 완료',m.completed],['종결 합계',m.closed],['자동 종결',m.auto_closed||0]].map(([k,n])=>'<div class="metric">'+k+'<strong>'+n+'</strong></div>').join('')+'</div>'+
  '<section class="panel issue-breakdown">'+title('접수 이슈 유형')+
  ((m.issues||[]).length?'<div class="bars">'+m.issues.map(x=>'<div><div class="row between sm"><b>'+h(x.label)+'</b><span>'+x.n+'건</span></div><progress class="bar" max="'+Math.max(1,...m.issues.map(y=>y.n))+'" value="'+x.n+'" aria-label="'+h(x.label)+' '+x.n+'건"></progress></div>').join('')+'</div>':empty('이 기간에 접수된 요청이 없습니다.'))+'</section>'+
- '<section class="panel">'+title('담당자별 실적')+'<div class="tablewrap"><table class="it-metric-table"><thead><tr><th>담당자</th><th>처리 완료</th><th>종결 합계</th><th>자동 종결</th><th>평균 완료 소요</th><th>피드백 답변</th></tr></thead><tbody>'+m.team.map(x=>metricPersonRow(x,max)).join('')+'</tbody></table></div></section>'+metricFeedbackHistory(m.feedback_history||[]);
+ '<section class="panel">'+title('담당자별 실적')+'<div class="phone-metric-people">'+m.team.map(phoneMetricPerson).join('')+'</div><div class="tablewrap desktop-metric-people"><table class="it-metric-table"><thead><tr><th>담당자</th><th>처리 완료</th><th>종결 합계</th><th>자동 종결</th><th>평균 완료 소요</th><th>피드백 답변</th></tr></thead><tbody>'+m.team.map(x=>metricPersonRow(x,max)).join('')+'</tbody></table></div></section>'+metricFeedbackHistory(m.feedback_history||[]);
 }
 let reportTemplates=null, reportFormState=null;
 async function getReportTemplates(){
@@ -3617,7 +3734,7 @@ function reports(){
 function formDialog(heading,inner,id,label,secondary=''){
  D.classList.remove('report-editor');
  const submit='<button class="btn primary'+(secondary?'':' block')+'" type="submit">'+label+'</button>';
- const footer=secondary?'<div class="profile-form-footer">'+secondary+submit+'</div>':submit;
+ const footer=secondary?'<div class="profile-form-footer">'+submit+secondary+'</div>':submit;
  D.innerHTML='<form class="stack" id="'+id+'"><div class="row between"><h2>'+heading+'</h2><button class="plain" type="button" data-act="close-dialog">닫기</button></div>'+inner+'<p class="form-error" data-form-error role="alert" hidden></p>'+footer+'</form>';
  if(!D.open)D.showModal()
 }
@@ -3637,7 +3754,8 @@ function closeFloating(){
  if(!gallery?.staff)return;
  const trigger=gallery.trigger,restoreFocus=P.contains(document.activeElement);
  gallery=null;photoPan=null;P.hidden=true;P.innerHTML='';panelPos.drag=null;panelPos.max=false;document.body.classList.remove('photo-docked');layoutStaffChat();
- if(trigger?.isConnected&&restoreFocus)trigger.focus();
+ if(staffWindow.id){staffWindowFront(true);void markStaffChatIfVisible()}
+ if(trigger?.isConnected&&restoreFocus)trigger.focus({preventScroll:true});
 }
 function layoutPhoto(){
  const dock=!itPhone()&&panelPos.mode==='dock'&&!panelPos.max;
@@ -3931,6 +4049,22 @@ async function act(action,el,keyboard=false){
   syncStaffTheme();
   const label=staffTheme==='dark'?'라이트 모드로 전환':'다크 모드로 전환';
   if(el){el.innerHTML=icon(staffTheme==='dark'?'moon':'sun');el.setAttribute('title',label);el.setAttribute('aria-label',label);el.setAttribute('aria-pressed',String(staffTheme==='dark'))}
+  return
+ }
+ if(k==='ember-phone-home'){
+  if(!emberPhone()||S.mode!=='staff'||!S.actor)return;
+  if(D.open)D.close();
+  closeFloating();closeStaffWindow();
+  S.page='queue';S.id=null;S.filter='';S.issueFilter='';S.mine=false;S.query='';phonePane='list';
+  if(location.hash!=='#/queue')location.hash='#/queue';
+  await refresh();A.scrollTop=0;return
+ }
+ if(k==='collab-history-ticket'){
+  if(!itPhone()||S.page!=='collab'||S.mode!=='staff'||!S.actor||!collabFeedbackRows().some(x0=>x0.tid===Number(x)))return;
+  const opening=act('jump-ticket:'+Number(x));
+  if(location.hash!=='#/queue')location.hash='#/queue';
+  await opening;
+  if(S.page==='queue'&&S.ticket?.id===Number(x))openStaffWindow();
   return
  }
  if(k==='phone-more'){openPhoneMore();return}
@@ -4458,6 +4592,12 @@ function mountHsf(){
  hsfShell=HN.createShell(q('#hsf-mount'),cfg);
  const brandMark=q('.hn-brand .hn-mascot.placeholder',hsfShell.el);
  if(brandMark)brandMark.replaceChildren(HN.icon('ticket'));
+ const home=document.createElement('button');
+ home.type='button';home.className='it-ember-phone-home';home.dataset.act='ember-phone-home';
+ home.setAttribute('aria-label','홈 · 요청 센터');home.title='홈 · 요청 센터';
+ const mark=document.createElement('span');mark.className='hn-mascot';mark.setAttribute('aria-hidden','true');
+ mark.append(HN.icon('ticket'));home.append(mark);
+ q('.hn-topbar',hsfShell.el)?.prepend(home);
  const foot=q('.hn-side-foot',hsfShell.el);
  if(foot)foot.classList.add('hsf-profile-slot');
  paintHsfProfile();
@@ -4471,7 +4611,7 @@ function mountHsf(){
    A.innerHTML='<main id="main" class="portal"><section class="panel stack"><h1>ITOC 버전이 일치하지 않습니다.</h1><p>화면 '+BUILD+' / 서버 '+h(me.build||'이전 버전')+'</p><p>실행 중인 서버를 종료하고 최신 ZIP을 푼 ITOC-v1 폴더에서 다시 실행해 주세요.</p></section></main>';
    A.setAttribute('aria-busy','false');return
   }
-  S.demo=me.demo;S.issues=me.issues||{};FAKE.staff=FIXTURES.team.find(x=>itPhone()?x.role==='lead':x.id===FIXTURES.previewAssignee);S.actor=FAKE.staff;S.mode='staff';staffTheme=document.documentElement.dataset.theme;S.id=FIXTURES.previewTicket;mountHsf();await refresh();
+  S.demo=me.demo;S.issues=me.issues||{};FAKE.staff=FIXTURES.team.find(x=>x.id===FIXTURES.previewAssignee);S.actor=FAKE.staff;S.mode='staff';staffTheme=document.documentElement.dataset.theme;S.id=FIXTURES.previewTicket;mountHsf();await refresh();
       setTimeout(()=>{
        if(!FAKE.staff||FAKE.noticeDemoFired)return;
        const t=FAKE.tickets.find(x=>x.id===FIXTURES.previewTicket);

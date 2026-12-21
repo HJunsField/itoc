@@ -15,7 +15,7 @@ KST=timezone(timedelta(hours=9))
 AUTO_CLOSE_AFTER=timedelta(hours=1)
 AUTO_CLOSE_CHECK_SECONDS=5
 LOG=logging.getLogger('itoc')
-BUILD='1.4.26'
+BUILD='1.4.27'
 DEMO_STAFF=(('lead','이서윤','lead'),('min','박민준','agent'),('ji','김지우','agent'))
 STATES=dict(new='미배정',assigned='배정',active='처리 중',waiting='대기',done='확인 대기',closed='종결')
 ISSUES={
@@ -122,6 +122,8 @@ def create_app(dbfile=None, demo=False):
                     c.execute('UPDATE staff SET real_name=? WHERE id=? AND role=?',(name,uid,role))
         if 'author_uid' not in {row['name'] for row in c.execute('PRAGMA table_info(posts)')}:
             c.execute('ALTER TABLE posts ADD COLUMN author_uid TEXT REFERENCES staff(id) ON DELETE SET NULL')
+        if 'deleted_at' not in {row['name'] for row in c.execute('PRAGMA table_info(posts)')}:
+            c.execute('ALTER TABLE posts ADD COLUMN deleted_at TEXT')
         cols={row['name'] for row in c.execute('PRAGMA table_info(tickets)')}
         if 'issue' not in cols:
             c.execute('ALTER TABLE tickets ADD COLUMN issue TEXT')
@@ -274,10 +276,10 @@ def create_app(dbfile=None, demo=False):
             t.pop('by_done',None)
             t.pop('assigned_at',None)
             t.pop('issue',None)
-            t['unread']=one(c,"SELECT count(*) n FROM posts WHERE tid=? AND side='agent' AND id>coalesce((SELECT last FROM seen WHERE sid=? AND tid=?),0)",t['id'],session.get('sid',''),t['id'])['n']
+            t['unread']=one(c,"SELECT count(*) n FROM posts WHERE tid=? AND side='agent' AND deleted_at IS NULL AND id>coalesce((SELECT last FROM seen WHERE sid=? AND tid=?),0)",t['id'],session.get('sid',''),t['id'])['n']
         if detail:
-            vis='' if a else " AND side IN ('event','guest','agent')"
-            t['posts']=rows(c,'SELECT id,side,author,body,created'+(',author_uid' if a else '')+' FROM posts WHERE tid=?'+vis+' ORDER BY id',t['id'])
+            vis='' if a else " AND side IN ('event','guest','agent') AND deleted_at IS NULL"
+            t['posts']=rows(c,'SELECT id,side,author,body,created'+(',author_uid,deleted_at' if a else '')+' FROM posts WHERE tid=?'+vis+' ORDER BY id',t['id'])
             t['files']=rows(c,'SELECT id,name,mime FROM files WHERE tid=? ORDER BY id',t['id'])
         return t
     def post(c,tid,side,author,body,author_uid=None):
@@ -432,7 +434,9 @@ def create_app(dbfile=None, demo=False):
                 return tuple(row.values())
             row=one(c,"""SELECT (SELECT count(*) FROM grants WHERE sid=?) AS grants,
                  coalesce((SELECT max(p.id) FROM grants g JOIN posts p ON p.tid=g.tid
-                 WHERE g.sid=? AND p.side IN ('guest','agent','event')),0) AS post""",sid,sid)
+                 WHERE g.sid=? AND p.side IN ('guest','agent','event')),0) AS post,
+                 (SELECT count(*) FROM grants g JOIN posts p ON p.tid=g.tid
+                 WHERE g.sid=? AND p.side='agent' AND p.deleted_at IS NOT NULL) AS removed""",sid,sid,sid)
             return tuple(row.values())
     @app.asgi.get('/api/events')
     async def live_events(req:StreamRequest):
@@ -466,7 +470,7 @@ def create_app(dbfile=None, demo=False):
             ss=one(c,'SELECT actor FROM sessions WHERE sid=? AND expires>?',sid,int(time.time()))
             if not ss or not ss['actor'] or not one(c,'SELECT id FROM tickets WHERE id=?',tid):
                 return None
-            return rows(c,'SELECT id,side,author,body,created,author_uid FROM posts WHERE tid=? AND id>? ORDER BY id LIMIT 64',tid,after)
+            return rows(c,'SELECT id,side,author,body,created,author_uid,deleted_at FROM posts WHERE tid=? AND id>? ORDER BY id LIMIT 64',tid,after)
     @app.asgi.get('/api/staff-chat/{tid}/events')
     async def staff_chat_events(req:StreamRequest,tid:int,after:int=Query(default=0,ge=0,le=2**63-1)):
         sid=req.cookies.get(app.config['SESSION_COOKIE_NAME'],'')
@@ -555,7 +559,7 @@ def create_app(dbfile=None, demo=False):
                  AND state IN ('active','waiting','assigned')
                  ORDER BY CASE state WHEN 'active' THEN 0 WHEN 'waiting' THEN 1 ELSE 2 END,updated DESC,id DESC""",who)
             return jsonify(day=today.isoformat(),active=sum(x['state']=='active' for x in work),
-                           waiting=sum(x['state']=='waiting' for x in work),completed=completed,work=work)
+                           waiting=sum(x['state'] in ('waiting','assigned') for x in work),completed=completed,work=work)
     @app.get('/api/tickets')
     def listing():
         with db() as c:
@@ -657,7 +661,7 @@ def create_app(dbfile=None, demo=False):
             if op=='claim' and s=='new':
                 c.execute("UPDATE tickets SET assignee=?,assignee_name=?,assigned_at=?,state='assigned' WHERE id=?",(a['id'],a['name'],ts,tid))
                 event=a['name']+' 담당자 배정'
-            elif op=='assign' and a and a['role']=='lead' and s in ('new','assigned','active','waiting'):
+            elif op=='assign' and a and a['role']=='lead' and s in ('new','assigned','waiting'):
                 new=one(c,'SELECT id,name FROM staff WHERE id=?',value(d,'assignee',40,True))
                 if not new: fail('담당자 계정을 확인해 주세요.')
                 if new['id']==t['assignee']: fail('이미 이 티켓의 담당자입니다.',409)
@@ -722,6 +726,8 @@ def create_app(dbfile=None, demo=False):
             elif op=='reply':
                 if not item: fail('이미 종료됐거나 아직 열리지 않은 피드백 요청입니다.',409)
                 if assigned: fail('현재 담당자는 내부 메모로 답변을 남겨 주세요.',403)
+                if t['state'] not in ('active','waiting') or ('feedback_id' in d and d['feedback_id']!=item['id']):
+                    fail('현재 피드백 요청이 변경되었거나 종료됐습니다.',409)
                 post(c,tid,'feedback-reply',a['name'],value(d,'body',4000,True),a['id'])
                 audit(c,'ticket',tid,'동료 피드백 답변',a['name'])
                 staff_notice(c,tid,'feedback_reply',item['requester'],a['id'])
@@ -757,6 +763,22 @@ def create_app(dbfile=None, demo=False):
             post(c,tid,'note' if note else ('agent' if a else 'guest'),a['name'] if a else '요청자',body,a['id'] if a else None)
             if not a: staff_notice(c,tid,'reply',t['assignee'])
         return jsonify(ok=True)
+    @app.post('/api/ticket/<int:tid>/remove-post')
+    def remove_post(tid):
+        post_id=data().get('post_id')
+        if type(post_id) is not int or not 0<post_id<=2**63-1: fail('메시지를 확인해 주세요.',400)
+        with db() as c:
+            c.execute('BEGIN IMMEDIATE')
+            _,a=access(c,tid,'staff')
+            p=one(c,'SELECT side,author_uid,deleted_at FROM posts WHERE id=? AND tid=?',post_id,tid)
+            if not p or p['author_uid']!=a['id'] or p['side'] not in ('agent','note'):
+                fail('본인이 보낸 메시지나 내부 메모만 삭제할 수 있습니다.',403)
+            if not p['deleted_at']:
+                ts=now()
+                c.execute("UPDATE posts SET body='',deleted_at=? WHERE id=?",(ts,post_id))
+                c.execute('UPDATE tickets SET updated=? WHERE id=?',(ts,tid))
+                audit(c,'ticket',tid,'내부 메모 삭제' if p['side']=='note' else '보낸 메시지 삭제',a['name'])
+        return jsonify(ok=True)
     @app.get('/api/team')
     def team():
         with db() as c:
@@ -780,6 +802,21 @@ def create_app(dbfile=None, demo=False):
                 c.execute('INSERT INTO seats(ip,asset,name,dept,building,floor,zone,seat) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(ip) DO UPDATE SET asset=excluded.asset,name=excluded.name,dept=excluded.dept,building=excluded.building,floor=excluded.floor,zone=excluded.zone,seat=excluded.seat',(ip,*fields))
             except sqlite3.IntegrityError: fail('이 IP는 이미 등록되어 있습니다.',409)
         return jsonify(ok=True)
+    def feedback_rows(c,start=None,stop=None):
+        condition=" AND substr(p.created,1,10)>=? AND substr(p.created,1,10)<?" if start is not None else ""
+        suffix=" LIMIT 100" if start is None else ""
+        return rows(c,"""SELECT p.id,p.tid,t.title,p.author_uid AS uid,p.created,p.body,
+               CASE WHEN s.id IS NULL THEN p.author
+                    WHEN s.real_name IS NOT NULL AND s.name!=s.real_name THEN s.name||' ('||s.real_name||')'
+                    ELSE s.name END AS author
+               FROM posts p JOIN tickets t ON t.id=p.tid LEFT JOIN staff s ON s.id=p.author_uid
+               WHERE p.side='feedback-reply' AND p.deleted_at IS NULL"""+condition+
+               ' ORDER BY p.created DESC,p.id DESC'+suffix,*((start,stop) if start is not None else ()))
+    @app.get('/api/feedback-history')
+    def feedback_history():
+        with db() as c:
+            staff(c)
+            return jsonify(feedback_rows(c))
     PERIOD_NAMES={'day':'일별','week':'주간','month':'월별','year':'연간'}
     def metric_data(c):
         def metric_day(raw):
@@ -808,7 +845,7 @@ def create_app(dbfile=None, demo=False):
                 start=anchor.replace(day=1); stop=date(start.year+int(start.month==12),start.month%12+1,1)
             else: start=date(anchor.year,1,1); stop=date(anchor.year+1,1,1)
         start_s=start.isoformat(); stop_s=stop.isoformat()
-        team_rows=rows(c,"""SELECT s.name,
+        team_rows=rows(c,"""SELECT s.id,s.name,
            count(CASE WHEN substr(t.done_at,1,10)>=? AND substr(t.done_at,1,10)<? THEN 1 END) AS completed,
            count(CASE WHEN substr(t.closed_at,1,10)>=? AND substr(t.closed_at,1,10)<? THEN 1 END) AS closed,
            count(CASE WHEN t.closed_by='auto' AND substr(t.closed_at,1,10)>=? AND substr(t.closed_at,1,10)<? THEN 1 END) AS auto_closed,
@@ -816,11 +853,35 @@ def create_app(dbfile=None, demo=False):
               THEN (julianday(t.done_at)-julianday(t.created))*24*60 END) AS minutes
            FROM staff s LEFT JOIN tickets t ON t.by_done=s.id AND t.done_at IS NOT NULL
            GROUP BY s.id ORDER BY completed DESC,closed DESC,s.name""",start_s,stop_s,start_s,stop_s,start_s,stop_s,start_s,stop_s)
+        feedback=feedback_rows(c,start_s,stop_s)
+        by_uid={x['id']:x for x in team_rows}
+        per_user={uid:{} for uid in by_uid}
+        for person in team_rows: person['feedback_count']=0
+        def credit(uid,tid,title,stamp,kind,auto=False):
+            if uid not in per_user: return
+            ticket=per_user[uid].setdefault(tid,dict(id=tid,title=title,completed=False,closed=False,auto_closed=False,feedback_count=0,latest=''))
+            ticket['latest']=max(ticket['latest'],stamp)
+            if kind=='feedback':
+                ticket['feedback_count']+=1
+                by_uid[uid]['feedback_count']+=1
+            else:
+                ticket[kind]=True
+                if auto: ticket['auto_closed']=True
+        selected=rows(c,"""SELECT id,title,by_done,done_at,closed_at,closed_by FROM tickets WHERE by_done IS NOT NULL
+               AND ((done_at>=? AND done_at<?) OR (closed_at>=? AND closed_at<?))""",start_s,stop_s,start_s,stop_s)
+        for t in selected:
+            if t['done_at'] and start_s<=t['done_at'][:10]<stop_s:
+                credit(t['by_done'],t['id'],t['title'],t['done_at'],'completed')
+            if t['closed_at'] and start_s<=t['closed_at'][:10]<stop_s:
+                credit(t['by_done'],t['id'],t['title'],t['closed_at'],'closed',t['closed_by']=='auto')
+        for f in feedback: credit(f['uid'],f['tid'],f['title'],f['created'],'feedback')
+        for person in team_rows:
+            person['tickets']=sorted(per_user[person['id']].values(),key=lambda t:(t['latest'],t['id']),reverse=True)
         received=one(c,'SELECT count(*) n FROM tickets WHERE substr(created,1,10)>=? AND substr(created,1,10)<?',start_s,stop_s)['n']
         types=rows(c,"""SELECT issue,count(*) n FROM tickets WHERE substr(created,1,10)>=?
                   AND substr(created,1,10)<? GROUP BY issue ORDER BY n DESC,issue""",start_s,stop_s)
         return dict(period=period,date=raw,from_day=start_s,to_day=(stop-timedelta(days=1)).isoformat(),stop_day=stop_s,
-                    received=received,team=team_rows, completed=sum(x['completed'] for x in team_rows),
+                    received=received,team=team_rows,feedback_history=feedback, completed=sum(x['completed'] for x in team_rows),
                     closed=sum(x['closed'] for x in team_rows), auto_closed=sum(x['auto_closed'] for x in team_rows),
                     issues=[dict(issue=x['issue'],n=x['n'],label=ISSUES.get(x['issue'],'미분류')) for x in types])
     @app.get('/api/metrics')
@@ -841,15 +902,26 @@ def create_app(dbfile=None, demo=False):
         sh.append(['ITOC '+PERIOD_NAMES.get(m['period'],'기간별')+' 실적표'])
         sh.append([m['from_day']+' ~ '+m['to_day']+' (KST)'])
         sh.append(['접수 (전체)',m['received'],'처리 완료 (전체)',m['completed'],'종결 (전체)',m['closed'],'자동 종결',m['auto_closed']])
-        sh.append(['담당자','처리 완료','종결 합계','평균 완료 소요 (분)','자동 종결'])
+        sh.append(['담당자','처리 완료','종결 합계','평균 완료 소요 (분)','자동 종결','피드백 답변'])
         for r in m['team']:
-            sh.append([r['name'],r['completed'],r['closed'],round(r['minutes'],1) if r['minutes'] is not None else None,r['auto_closed']])
+            sh.append([r['name'],r['completed'],r['closed'],round(r['minutes'],1) if r['minutes'] is not None else None,r['auto_closed'],r['feedback_count']])
             sh.cell(sh.max_row,1).data_type='s'
         for cell in sh[4]:
             cell.font=Font(color='FFFFFF',bold=True); cell.fill=PatternFill('solid',fgColor='173B89')
         for col,width in zip('ABCDEFGH',(24,17,23,28,20,13,15,13)): sh.column_dimensions[col].width=width
-        sh.freeze_panes='A5'; sh.auto_filter.ref=f'A4:E{sh.max_row}'
+        sh.freeze_panes='A5'; sh.auto_filter.ref=f'A4:F{sh.max_row}'
         detail_sheet(w,m,details)
+        history=w.create_sheet('피드백 상세')
+        history.append(['작성자','답변 일시 (KST)','요청 번호','요청 제목','피드백 답변'])
+        for f in m['feedback_history']:
+            history.append([f['author'],datetime.fromisoformat(f['created']).astimezone(KST).replace(tzinfo=None),
+                            f"IT-{f['tid']:04}",f['title'],f['body']])
+            for col in (1,3,4,5): history.cell(history.max_row,col).data_type='s'
+            history.cell(history.max_row,2).number_format='yyyy-mm-dd hh:mm'
+        for cell in history[1]:
+            cell.font=Font(color='FFFFFF',bold=True); cell.fill=PatternFill('solid',fgColor='173B89')
+        for col,width in zip('ABCDE',(24,24,16,32,55)): history.column_dimensions[col].width=width
+        history.freeze_panes='A2'
         buf=io.BytesIO(); w.save(buf)
         return send_file(buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                          True,f'itoc-metrics-{m["period"]}-{m["from_day"]}.xlsx')
