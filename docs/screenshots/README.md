@@ -1,6 +1,6 @@
 # 실행판 화면 캡처
 
-[캡처별 위키 설명과 설계 결정](../wiki/screen-evidence.md) · [같은 티켓을 직접 재현하기](../demo-walkthrough.md)
+[업무 흐름과 주요 기능](../../README.md#업무-흐름) · [같은 티켓을 직접 재현하기](../demo-walkthrough.md)
 
 ## 현재 화면 · v1.4.29
 
