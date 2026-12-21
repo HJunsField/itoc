@@ -16,6 +16,18 @@ ITOC의 기능 목록만 외우는 대신, **어떤 문제를 해결하려고 �
 4. [구조](architecture.md)에서 실제 수정할 코드의 위치를 찾는다. 시안 HTML을 실행판으로 착각하지 않는다.
 5. [검증과 인수](handoff-and-verification.md)에서 기존 근거와 처음부터 다시 확인할 내용을 구분한다.
 
+## 결정 과정과 시행착오
+
+[시간순 색인](decisions/decision-register.md)에서 먼저 흐름을 보고, 수정하는 영역에 해당하는 기록을 읽는다.
+
+| 읽을 기록 | 최종 스펙만 봐서는 보이지 않는 내용 |
+| --- | --- |
+| [메뉴와 정보 밀도](decisions/navigation-and-density.md) | 왜 상태 드롭다운을 빼고, 가운데 제목을 다시 왼쪽으로 돌렸는지 |
+| [대화·사진·협업](decisions/chat-and-collaboration.md) | 1:1 안에서 버튼을 옮긴 맥락과 종료 후에도 피드백이 남아야 하는 이유 |
+| [테마와 시인성](decisions/theme-and-visual-language.md) | 대조를 높였다가 칙칙하다는 반응, 테마 토큰과 프로필을 맞춘 기준 |
+| [데이터·실적·권한](decisions/data-reporting-and-boundaries.md) | IP의 한계, 배정과 종결의 경계, Excel과 보고서를 분리한 이유 |
+| [검증 교훈](decisions/verification-lessons.md) | 이벤트 테스트가 통과해도 실제 브라우저에서 놓친 문제와 다음 검증 순서 |
+
 ## LLM이 읽고 업데이트할 때
 
 | 질문 | 먼저 읽을 문서 |
