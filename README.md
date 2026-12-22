@@ -140,6 +140,8 @@ python app.py --demo
 
 ## 개발과 학습 안내
 
+**[개발 인수 문서 · HANDOFF.md](HANDOFF.md)**: 대화 기록 없이 프로젝트를 이어받기 위한 최신 기준, 변경 승인 절차와 검증 목록입니다.
+
 - [제품 기준](docs/wiki/product-baseline.md): 역할, 상태 전이, 데이터 보호
 - [설계 결정](docs/wiki/design-decisions.md): 테마·배치·상호작용과 결정 이유
 - [시스템 구조 및 코드 경로](docs/wiki/architecture.md): 기능 수정 시 진입점
