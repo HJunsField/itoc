@@ -1,104 +1,125 @@
-# ITOC · IT Operations Center
+<div align="center">
+  <h1>ITOC</h1>
+  <p><strong>IT Operations Center</strong></p>
+  <p>직원 지원 요청과 인프라팀의 배정·처리·협업·운영 기록을 통합하는 사내 IT 서비스 데스크</p>
+  <p><em>Internal IT service desk for ticket management, collaboration and operational reporting.</em></p>
+  <p><strong>v1.4.29</strong> · Python 3.11+ · FastAPI · SQLite · JavaScript</p>
+  <p><a href="#주요-기능">기능</a> · <a href="#업무-흐름">흐름</a> · <a href="#화면">화면</a> · <a href="#시스템-구조">구조</a> · <a href="#빠른-실행">실행</a> · <a href="#개발과-학습-안내">개발 기록</a> · <a href="#검증-범위">보안·검증</a> · <a href="#다운로드와-문서">다운로드</a></p>
+</div>
 
-**사내 IT 지원 요청을 접수하고, 담당자 배정부터 조치·협업·종결까지 한 티켓으로 관리하는 서비스 데스크입니다.**
+[![PC 요청 센터: 상태별 티켓 현황과 목록 및 상세](docs/screenshots/walkthrough/classic-board.webp)](docs/screenshots/walkthrough/classic-board.webp)
 
-일반 직원은 별도 계정 없이 요청을 등록하고 처리 결과를 확인합니다. 인프라팀은 첨부 사진, 직원과의 1:1 대화, 동료 피드백을 같은 티켓에서 확인합니다. 내부 메모와 피드백은 직원 응답에 포함하지 않습니다.
-
-**현재 빌드:** `v1.4.29` 로컬 실행판 · **기술:** FastAPI, SQLite, HTML/CSS/JavaScript
-
-[주요 기능](#주요-기능) · [업무 흐름](#업무-흐름) · [시스템 구조](#시스템-구조) · [로컬 실행](#로컬-실행) · [검증 범위](#검증-범위)
+인프라팀의 업무 순서와 권한을 고려해 일반 직원의 지원 요청은 간소화하고, 운영자는 접수부터 종결까지의 처리 내역을 추적할 수 있도록 설계했습니다. 현재 버전은 로컬 실행판이며 모든 예시 데이터는 가상 데이터입니다.
 
 ## 주요 기능
 
-| 영역 | 제공 범위 |
+| 영역 | 기능 |
 | --- | --- |
-| [직원 포털](#01-직원이-요청을-접수한다) | 무계정 접수, 사진 첨부, 요청 번호와 확인 코드로 재조회, 공개 대화, 완료 확인 |
-| [요청 센터](#02-인프라팀이-요청을-분류하고-담당자를-배정한다) | 상태별 목록, 검색·이슈 유형·내 담당 필터, 담당 배정, 조치 결과 기록 |
-| [1:1 대화·협업](#03-담당자가-11-대화에서-조치하고-동료에게-자문을-구한다) | 첨부 확인, 직원 메시지, 내부 메모, 동료 피드백. 완료 뒤에도 답변 이력 보존 |
-| [IP 대장·실적·보고서](#운영-기능) | 등록 IP에서 부서·좌석 확인, 기간별 담당자 실적, Excel 출력, 팀장 검토와 운영 이력 |
+| **직원 포털** | 무계정 접수, 사진 첨부, 요청 번호·확인 코드 조회, 공개 대화, 조치 확인 및 추가 확인 요청 |
+| **요청 센터** | 상태 카드 기반 필터, 검색, 이슈 유형, 담당자 지정·내 요청 필터, 처리 완료·종결 관리 |
+| **1:1 대화** | 사진 미리보기·확대, 직원 메시지와 내부 메모 분리, 미확인 메시지 수·알림, 본인 메시지 삭제 |
+| **협업 센터** | 동료에게 피드백 요청, 같은 티켓에서 내부 답변, 처리 완료 후 피드백 이력 보존 |
+| **IP 대장·위치맵** | 이름·부서·IP·장비·좌석 검색 및 등록 위치 확인. 실제 네트워크 탐색이나 직원 인증은 수행하지 않음 |
+| **실적·보고서** | 기간별 담당자 실적, 관련 티켓 확인, Excel 3개 시트(팀 실적·업무 처리 상세·피드백 상세), 장애 대응·반복 개선 보고서 |
+| **권한·운영 이력** | 담당자·팀장 권한별 API 검사, 처리 중 재배정 제한, 팀장 운영 이력과 보고서 검토 |
+| **반응형 화면** | 인프라팀 Classic·Ember 라이트/다크, 모바일 하단 메뉴와 홈. 일반 직원은 Classic 라이트로 통일 |
 
 ## 업무 흐름
 
-아래는 v1.4.29의 상태 전이입니다. 처리 완료와 종결은 별도 상태로 관리합니다.
-
 ```mermaid
 flowchart LR
-    A["미배정"] -->|"직접 맡기 또는 팀장 배정"| B["배정"]
-    B -->|"처리 시작"| C["처리 중"]
-    C -->|"조치 결과 등록"| D["직원 확인 대기"]
-    D -->|"직원 확인 또는 1시간 경과 후 서버 처리"| E["종결"]
-    D -->|"직원이 추가 확인 요청"| C
+  A["직원 요청 접수"] --> B["요청번호·확인코드 발급"]
+  B --> C["미배정"]
+  C --> D["담당자 배정"]
+  D --> E["처리 중"]
+  E -. "첨부·1:1·동료 피드백" .-> H["내부 처리 기록"]
+  E --> F["직원 확인 대기"]
+  F -->|"직원 확인 또는 1시간 경과 후 서버 처리"| G["종결"]
+  F -->|"추가 확인 요청"| E
+  G --> I["실적·보고서"]
+  H --> I
 ```
 
-가상 프린터 장애 **IT-0008**의 실행 화면입니다. 이미지를 선택하면 2× 원본이 열립니다.
+처리 완료와 종결은 서로 다른 상태로 기록합니다. 각 티켓은 확인 대기 진입 시각으로부터 1시간 후 자동 종결 대상이 되며, 재시작 시에도 대상 티켓을 검사합니다. [상태 전이 및 자동 종결 테스트](runtime/test_app.py#L419-L464)
 
-### 01. 직원이 요청을 접수한다
+## 화면
 
-직원이 이름·부서·요청 내용을 입력하고 필요한 경우 사진을 첨부합니다. 전화번호는 선택이며, IP 대장에 일치하는 정보가 없어도 접수할 수 있습니다. 같은 브라우저에서는 **내 요청**에서 확인하고, 다른 브라우저에서는 요청 번호와 확인 코드로 조회합니다.
+가상 프린터 요청 **IT-0008**을 기준으로 접수·배정·1:1 처리·협업 이력·종결 화면을 캡처했습니다. 위치맵·실적·보고서·운영 이력과 다크 모드는 동일 버전의 별도 데모 실행에서 추가 캡처했습니다. 각 이미지를 클릭하면 원본을 확인할 수 있습니다.
 
-[<img src="docs/screenshots/walkthrough/01-received.webp" width="320" alt="모바일 내 요청에서 프린터 요청 IT-0008이 미배정 상태이며 첨부 사진이 1장인 화면">](docs/screenshots/walkthrough/01-received.webp)
+### PC
 
-*모바일 직원 포털 · Classic 라이트 · 접수 직후의 요청 상세.* [PC 접수 양식 원본](docs/screenshots/walkthrough/employee-form.webp)
+<table>
+  <tr>
+    <td width="50%" align="center"><a name="01-직원이-요청을-접수한다"></a><a href="docs/screenshots/walkthrough/employee-form.webp"><img src="docs/screenshots/walkthrough/employee-form.webp" alt="일반 직원의 IT 지원 요청 양식과 내 요청"></a><br><b>직원 접수</b> · 무계정 요청 및 조회</td>
+    <td width="50%" align="center"><a name="02-인프라팀이-요청을-분류하고-담당자를-배정한다"></a><a href="docs/screenshots/walkthrough/classic-board.webp"><img src="docs/screenshots/walkthrough/classic-board.webp" alt="Classic 라이트 요청 센터의 상태 카드, 필터 및 처리 중 티켓"></a><br><b>요청 센터 · Classic 라이트</b> · 상태별 목록과 티켓 정보</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a name="03-담당자가-11-대화에서-조치하고-동료에게-자문을-구한다"></a><a href="docs/screenshots/walkthrough/02-processing.webp"><img src="docs/screenshots/walkthrough/02-processing.webp" alt="Ember 라이트 1:1 창의 첨부와 공개 메시지·내부 피드백"></a><br><b>1:1 대화 · Ember 라이트</b> · 첨부 확인 및 내부 협업</td>
+    <td width="50%" align="center"><a href="docs/screenshots/gallery/ip-map.webp"><img src="docs/screenshots/gallery/ip-map.webp" alt="Classic 라이트 IP 관리대장과 부서별 좌석 위치맵"></a><br><b>IP 대장 · 위치맵</b> · 장비·부서·좌석 검색</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/screenshots/gallery/metrics.webp"><img src="docs/screenshots/gallery/metrics.webp" alt="Ember 라이트 팀 실적: 기간별 집계, 접수 이슈 유형, 담당자별 실적"></a><br><b>팀 실적 · Ember 라이트</b> · 기간별 집계 및 Excel</td>
+    <td width="50%" align="center"><a href="docs/screenshots/gallery/reports.webp"><img src="docs/screenshots/gallery/reports.webp" alt="Classic 라이트 보고서 목록과 Excel 다운로드"></a><br><b>보고서</b> · 저장된 팀 실적 보고서</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a href="docs/screenshots/gallery/ember-dark.webp"><img src="docs/screenshots/gallery/ember-dark.webp" alt="Ember 다크 요청 센터"></a><br><b>Ember 다크</b></td>
+    <td width="50%" align="center"><a href="docs/screenshots/gallery/classic-dark.webp"><img src="docs/screenshots/gallery/classic-dark.webp" alt="Classic 다크 요청 센터"></a><br><b>Classic 다크</b></td>
+  </tr>
+  <tr><td colspan="2" align="center"><a href="docs/screenshots/gallery/operations.webp"><img src="docs/screenshots/gallery/operations.webp" width="650" alt="팀장 전용 운영 이력: 보고서 생성, 직접 종결, 자동 종결"></a><br><b>운영 이력</b> · 티켓별 처리 상태와 보고서 활동</td></tr>
+</table>
 
-### 02. 인프라팀이 요청을 분류하고 담당자를 배정한다
+### 모바일
 
-요청 센터에서는 **전체 / 미배정 / 처리 중·대기 / 직원 확인 대기 / 종결** 카드로 목록을 전환합니다. 검색·이슈 유형·내 담당 요청 필터를 함께 적용할 수 있습니다. 담당자가 요청을 직접 맡거나 팀장이 배정하며, 이미 처리 중인 티켓의 재배정은 서버에서 제한합니다.
+<table>
+  <tr>
+    <td width="50%" align="center"><a href="docs/screenshots/walkthrough/01-received.webp"><img src="docs/screenshots/walkthrough/01-received.webp" alt="IT-0008 접수 직후 내 요청 미배정 상태"></a><br><b>접수 완료</b> · 직원용 요청 상세</td>
+    <td width="50%" align="center"><a href="docs/screenshots/walkthrough/03-feedback-history.webp"><img src="docs/screenshots/walkthrough/03-feedback-history.webp" alt="Ember 모바일 협업 센터에서 활성 요청은 없고 답변 이력이 남음"></a><br><b>협업 내역</b> · 완료 후 피드백 이력</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><a name="04-조치-결과를-전달하고-티켓을-종결한다"></a><a href="docs/screenshots/walkthrough/04-closed.webp"><img src="docs/screenshots/walkthrough/04-closed.webp" alt="일반 직원의 조치 결과 메뉴와 종결 상태"></a><br><b>직원 확인·종결</b> · 공개 대화 및 조치 결과</td>
+    <td width="50%" align="center"><a href="docs/screenshots/gallery/mobile-classic.webp"><img src="docs/screenshots/gallery/mobile-classic.webp" alt="Classic 모바일 요청 센터 상태 카드 및 티켓 목록"></a><br><b>요청 센터 · Classic</b> · 상태와 검색 필터</td>
+  </tr>
+</table>
 
-[![인프라팀 요청 센터의 상태 카드와 필터, 처리 중인 프린터 티켓의 상세](docs/screenshots/walkthrough/classic-board.webp)](docs/screenshots/walkthrough/classic-board.webp)
+PC 원본은 2880 × 1800px(직원 접수 양식 2880 × 1720px), 모바일 원본은 780 × 1688px입니다. 모바일 종결 화면은 직원이 확인한 결과이며, 운영 이력에서는 별도 가상 티켓의 자동 종결 기록도 확인할 수 있습니다. [캡처 환경 및 버전](docs/screenshots/README.md)
 
-*인프라팀 요청 센터 · PC · Classic 라이트. IT-0008은 배정 후 처리 중인 상태입니다.*
-
-### 03. 담당자가 1:1 대화에서 조치하고 동료에게 자문을 구한다
-
-담당자는 첨부 사진을 살펴보면서 직원에게 진행 상황을 안내합니다. 동료의 확인이 필요하면 같은 티켓에서 **피드백 요청**을 열고, 답변은 **피드백 답변(내부)**으로 남깁니다. 직원과 주고받는 메시지와 내부 기록은 화면과 서버 응답에서 분리합니다.
-
-[![Ember의 1:1 처리 기록에서 첨부 사진, 공개 메시지, 내부 피드백과 완료 처리 버튼을 확인](docs/screenshots/walkthrough/02-processing.webp)](docs/screenshots/walkthrough/02-processing.webp)
-
-*인프라팀 1:1 처리 기록 · PC · Ember 라이트. 동료가 이미 답변한 시점입니다.*
-
-### 04. 조치 결과를 전달하고 티켓을 종결한다
-
-담당자가 조치 결과를 남기면 티켓은 **직원 확인 대기**로 전환됩니다. 직원이 결과를 확인하면 종결되며, 확인하지 않으면 해당 티켓은 확인 대기 진입 1시간 후 자동 종결 대상이 됩니다. 서버가 주기적으로 대상을 확인하며, 추가 확인을 요청하면 처리 중으로 복귀합니다. [자동 종결과 재시작 처리 테스트](runtime/test_app.py#L419-L464) 완료된 협업 요청은 활성 목록에서 빠지지만, **답변·작성자·관련 티켓**은 팀의 협업 내역에 남습니다.
-
-**인프라팀:** 완료 후 협업 내역 · Ember 라이트  
-**일반 직원:** 조치 결과와 공개 대화 · Classic 라이트
-
-<p>
-  <a href="docs/screenshots/walkthrough/03-feedback-history.webp"><img src="docs/screenshots/walkthrough/03-feedback-history.webp" width="270" alt="모바일 인프라팀 화면: 활성 협업 목록은 비어 있고 이전 답변이 내역에 남음"></a>
-  <a href="docs/screenshots/walkthrough/04-closed.webp"><img src="docs/screenshots/walkthrough/04-closed.webp" width="270" alt="모바일 직원 화면: 직접 확인하여 종결한 상태, 조치 결과와 공개 대화"></a>
-</p>
-
-*같은 티켓의 모바일 화면입니다. 종결 화면은 직원이 직접 확인한 결과이며 자동 종결 화면은 아닙니다.*
-
-## 운영 기능
-
-| 기능 | 활용 방식 |
-| --- | --- |
-| IP 대장·위치맵 | 등록된 IP를 부서·좌석 정보와 연결해 현장 지원에 활용합니다. 실제 네트워크를 탐색하거나 IP를 직원 인증에 사용하지 않습니다. |
-| 팀 실적·Excel | 기간과 담당자별로 실적과 관련 티켓을 확인합니다. 한 Excel 파일에 **팀 실적 / 업무 처리 상세 / 피드백 상세**를 제공합니다. 피드백은 티켓 담당자가 아닌 답변 작성자 기준으로 집계합니다. |
-| 보고서·운영 이력 | 장애 대응·반복 이슈 개선 보고서에 관련 티켓을 연결합니다. 팀장은 제출된 보고서를 확정하거나 반려하고 운영 이력을 확인할 수 있습니다. |
-| PC·모바일 화면 | 직원 포털은 Classic 라이트로 유지합니다. 인프라팀은 Classic·Ember의 라이트·다크를 선택할 수 있습니다. 모바일 Ember의 하단 메뉴와 상단 홈은 위 협업 화면에 표시되어 있습니다. |
-
+<a name="운영-기능"></a>
 ## 시스템 구조
 
 ```mermaid
 flowchart LR
-    E["직원 포털 /"] -->|"접수 · 조회 · 공개 대화"| S["FastAPI"]
-    I["인프라팀 /staff"] -->|"인증 · 배정 · 처리 · 협업"| S
-    S -->|"티켓 · 메시지 · 이력"| D[("SQLite")]
-    S -->|"기간별 집계와 상세"| X["Excel"]
+  E["직원 브라우저 /"] -->|"HTTP API"| A["FastAPI"]
+  F["인프라팀 브라우저 /staff"] -->|"인증된 HTTP API"| A
+  A --> D[("SQLite")]
+  A --> X["Excel"]
+  A -->|"SSE 변경 알림"| E
+  A -->|"SSE 변경 알림"| F
 ```
 
-| 구성 | 소스 |
+| 영역 | 기술 및 구현 |
 | --- | --- |
-| 서버 | [`runtime/app.py`](runtime/app.py): 티켓 상태·역할 검증, 데이터 저장, Excel 생성. [`runtime/platform_api.py`](runtime/platform_api.py): HTTP 처리와 정적 파일 연결. |
-| 화면 | [`runtime/web/app.js`](runtime/web/app.js): 역할별 화면, 대화·첨부와 API 연동. [`runtime/web/style.css`](runtime/web/style.css), [`hsf.js`](runtime/web/hsf.js): 테마와 반응형 배치. |
-| 변경 알림 | 서버 전송 이벤트(SSE)로 새 요청과 대화를 갱신하며, 연결이 끊기면 재연결 후 변경분을 반영합니다. |
-| 비교 시안 | [PC·모바일 34차](previews/README.md)는 서버 없이 열 수 있는 독립 HTML입니다. 실행판 또는 운영 배포본이 아닙니다. |
+| 프론트엔드 | HTML, CSS, JavaScript, Classic·Ember 공통 테마 및 반응형 레이아웃 |
+| 서버 | Python, FastAPI, 역할 확인·조회 세션·상태 전이 |
+| 데이터 | SQLite, 티켓·대화·피드백·이력의 영속화 |
+| 실시간 통신 | SSE 변경 알림 및 재연결 후 변경분 조회 |
+| 보고서 | Excel(.xlsx), 팀 실적·업무 상세·피드백 기록 |
+| 검사 | Python unittest, Node UI 이벤트 검사, HTTP 테스트, WebKit 화면 검증 |
 
-## 로컬 실행
+```text
+runtime/          실행판 및 테스트
+  app.py          티켓·권한·데이터·실적·보고서
+  platform_api.py HTTP 처리 및 정적 파일 연결
+  web/            사용자 인터페이스 및 API 연동
+previews/         PC·모바일 독립 비교 시안
+docs/             설계 결정, 검증, 화면 자료
+```
 
-**Windows:** Python 3.11 이상을 준비하고 `runtime/run-demo-windows.bat`를 실행합니다.
+<a name="로컬-실행"></a>
+## 빠른 실행
+
+Python 3.11 이상이 필요합니다. 최초 패키지 설치에는 인터넷 연결이 필요합니다.
+
+**Windows:** 저장소를 내려받아 압축을 풀고 `runtime/run-demo-windows.bat`를 실행합니다.
 
 **Ubuntu/macOS:**
 
@@ -110,22 +131,44 @@ python -m pip install -r requirements.txt
 python app.py --demo
 ```
 
-| 진입점 | 접속 방법 |
+| 진입점 | 접속 |
 | --- | --- |
-| [직원 포털 `/`](http://127.0.0.1:8765/) | 별도 계정 없이 접수·조회 |
-| [인프라팀 `/staff`](http://127.0.0.1:8765/staff) | 데모 계정 `lead`(팀장), `min`·`ji`(담당자). 공통 비밀번호 `demo-ticket-1` |
+| 직원 | [http://127.0.0.1:8765/](http://127.0.0.1:8765/) · 로그인 없음 |
+| 인프라팀 | [http://127.0.0.1:8765/staff](http://127.0.0.1:8765/staff) · `lead`(팀장), `min`·`ji`(담당자), 데모 비밀번호 `demo-ticket-1` |
 
-두 역할을 비교하려면 일반 창과 시크릿 창 등 별도 브라우저 세션을 사용합니다. [설치·업데이트 안내](runtime/README.md) · [동일 티켓 재현 절차](docs/demo-walkthrough.md)
+일반 창과 시크릿 창 등 서로 다른 브라우저 세션을 사용하면 직원과 담당자의 화면을 비교할 수 있습니다. [상세 실행·기존 버전 업데이트](runtime/README.md)
+
+## 개발과 학습 안내
+
+- [제품 기준](docs/wiki/product-baseline.md): 역할, 상태 전이, 데이터 보호
+- [설계 결정](docs/wiki/design-decisions.md): 테마·배치·상호작용과 결정 이유
+- [시스템 구조 및 코드 경로](docs/wiki/architecture.md): 기능 수정 시 진입점
+- [업무 재현 순서](docs/demo-walkthrough.md): 접수부터 종결까지의 실습
 
 ## 검증 범위
 
-| 확인 항목 | v1.4.29 검증 내용 |
+v1.4.29의 로컬 검증 결과입니다. 외부 보안 인증이나 운영 환경에서의 검증 결과는 아닙니다.
+
+| 항목 | 상태 | 근거 |
+| --- | --- | --- |
+| 서버 회귀 테스트 22개 | PASS | [test_app.py](runtime/test_app.py): 배정·조회·삭제 권한, 피드백 분리, 자동 종결, Excel |
+| UI 이벤트 및 실시간 HTTP | PASS | [test_ui.cjs](runtime/test_ui.cjs), [test_live.py](runtime/test_live.py): 입력, 메시지, 재연결·알림 |
+| 실제 화면 캡처 | CAPTURED | [WebKit 렌더링 자료](docs/screenshots/README.md) |
+| 운영 배포, 백업·복구, 동시 사용자 부하, 실기기 전수 검증 | NOT TESTED | 별도 운영 환경에서 검증 필요 |
+
+직원과 인프라팀의 접근 권한은 서버 API에서 검사합니다. 운영 DB·실제 사용자 첨부·사내 설정은 저장소에 포함하지 않습니다. 현재는 루프백 HTTP 기반 로컬 데모이며, 실제 사내망에 배포하려면 HTTPS, 백업, 권한과 보존 정책을 검증해야 합니다.
+
+## 다운로드와 문서
+
+- **소스:** [GitHub main ZIP](https://github.com/HJunsField/itoc/archive/refs/heads/main.zip) (저장소 접근 권한 필요)
+- **실행판:** [runtime](runtime/README.md)
+- **독립 화면 시안:** [PC·모바일 34차](previews/README.md)
+
+| 문서 | 내용 |
 | --- | --- |
-| [서버 회귀 테스트](runtime/test_app.py) | 22개 통과. 조회·배정·삭제 권한, 내부 피드백의 직원 노출 차단, 자동 종결, 이력·Excel을 확인했습니다. |
-| [UI 이벤트 테스트](runtime/test_ui.cjs) · [실시간 HTTP 테스트](runtime/test_live.py) | 직원↔담당자 대화, 재연결 후 변경분, 프로필·알림 반영을 확인했습니다. |
-| [실행판 캡처](docs/screenshots/README.md) | WebKit PC 1440px·모바일 390px 뷰포트에서 2×로 렌더링한 가상 데이터 화면입니다. |
-| 미검증 | 실제 사내망 배포, 휴대폰 실기기·브라우저 조합 전수 검사, 운영 백업·복구, 동시 사용자 부하. |
+| [설계 위키](docs/wiki/INDEX.md) | 결정 과정과 개발 기준 |
+| [검증·인수 기록](docs/wiki/handoff-and-verification.md) | 테스트와 미검증 범위, 새 환경 인수 |
+| [결정 이력](docs/wiki/decisions/decision-register.md) | 변경의 이유와 이전 선택 |
+| [화면 자료](docs/screenshots/README.md) | 원본 이미지, 버전, 렌더링 환경 |
 
-일반 직원과 인프라팀의 접근 권한은 API에서 검사합니다. 이 저장소에는 운영 DB, 실제 사용자 첨부 또는 사내 운영 설정을 포함하지 않습니다. 기본 실행은 루프백 HTTP의 로컬 데모이며, AD·원격 제어·트레이 앱은 지원 범위에 포함되지 않습니다.
-
-[설계 결정·검증 위키](docs/wiki/INDEX.md) · [코드 구조와 인수 안내](docs/wiki/architecture.md)
+AD 연동, 원격 제어, 트레이 앱은 현재 구현 범위에 포함되지 않습니다.
