@@ -1,0 +1,29 @@
+fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_assignment_load_and_ticket_snapshots (test_app.Paths.test_assignment_load_and_ticket_snapshots) ... ok
+test_auto_close_background_lifespan (test_app.Paths.test_auto_close_background_lifespan) ... ok
+test_auto_close_per_ticket_and_restart (test_app.Paths.test_auto_close_per_ticket_and_restart) ... ok
+test_concurrent_claim (test_app.Paths.test_concurrent_claim) ... ok
+test_demo_three_floors_and_private_events (test_app.Paths.test_demo_three_floors_and_private_events) ... ok
+test_end_to_end_and_exports (test_app.Paths.test_end_to_end_and_exports) ... ok
+test_entry_and_invalid_input (test_app.Paths.test_entry_and_invalid_input) ... ok
+test_intake_requires_name_and_department (test_app.Paths.test_intake_requires_name_and_department) ... ok
+test_issue_and_work_detail (test_app.Paths.test_issue_and_work_detail) ... ok
+test_kst_periods_and_matching_excel (test_app.Paths.test_kst_periods_and_matching_excel) ... ok
+test_lead_team_completion_report (test_app.Paths.test_lead_team_completion_report) ... ok
+test_operator_notifications_are_private_and_read_state_is_account_scoped (test_app.Paths.test_operator_notifications_are_private_and_read_state_is_account_scoped) ... ok
+test_private_feedback_history_and_sender_only_removal (test_app.Paths.test_private_feedback_history_and_sender_only_removal) ... ok
+test_profile_is_shared_with_staff_only_and_persistent (test_app.Paths.test_profile_is_shared_with_staff_only_and_persistent) ... ok
+test_real_name_registration_does_not_change_nickname (test_app.Paths.test_real_name_registration_does_not_change_nickname) ... ok
+test_report_filters_before_excel_download (test_app.Paths.test_report_filters_before_excel_download) ... ok
+test_staff_chat_unread_only_counts_requester_and_is_not_the_bell (test_app.Paths.test_staff_chat_unread_only_counts_requester_and_is_not_the_bell) ... ok
+test_staff_incremental_chat_is_scoped_and_ordered (test_app.Paths.test_staff_incremental_chat_is_scoped_and_ordered) ... ok
+test_team_feedback_in_same_timeline_is_private (test_app.Paths.test_team_feedback_in_same_timeline_is_private) ... ok
+test_template_report_author_review_and_xlsx (test_app.Paths.test_template_report_author_review_and_xlsx) ... ok
+test_unknown_ip_and_expiration (test_app.Paths.test_unknown_ip_and_expiration) ... ok
+test_versioned_screen_cannot_reuse_old_urls (test_app.Paths.test_versioned_screen_cannot_reuse_old_urls) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 24.227s
+
+OK

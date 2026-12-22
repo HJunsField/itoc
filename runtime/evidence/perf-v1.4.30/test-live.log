@@ -1,0 +1,3 @@
+PASS live HTTP: staff→guest 278 ms; guest→staff direct 152 ms; reconnect resumes after last ID; internal note emits no guest event
+PASS live HTTP: a second operator receives profile change and reads the updated nickname
+PASS live operator inbox: ticket intake and requester reply push events; reading syncs

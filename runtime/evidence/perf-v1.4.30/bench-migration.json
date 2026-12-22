@@ -1,0 +1,51 @@
+{
+  "rows_unchanged": {
+    "tickets": 50,
+    "posts": 450,
+    "files": 1,
+    "feedback": 25,
+    "sessions": 2,
+    "grants": 50,
+    "seen": 25,
+    "staff_chat_reads": 50
+  },
+  "integrity": "ok",
+  "before": {
+    "chat": [
+      "SEARCH posts USING INDEX posts_tid_side (tid=?)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "files": [
+      "SCAN files"
+    ],
+    "feedback": [
+      "SCAN p USING INDEX posts_tid_side",
+      "SEARCH t USING INTEGER PRIMARY KEY (rowid=?)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ],
+    "received_before": [
+      "SCAN tickets"
+    ],
+    "received_after": [
+      "SCAN tickets"
+    ]
+  },
+  "after": {
+    "chat": [
+      "SEARCH posts USING INDEX posts_tid_id (tid=? AND id>?)"
+    ],
+    "files": [
+      "SEARCH files USING INDEX files_tid_id (tid=?)"
+    ],
+    "feedback": [
+      "SCAN p USING INDEX feedback_history_created",
+      "SEARCH t USING INTEGER PRIMARY KEY (rowid=?)"
+    ],
+    "received_before": [
+      "SCAN tickets USING COVERING INDEX tickets_received_issue"
+    ],
+    "received_after": [
+      "SEARCH tickets USING COVERING INDEX tickets_received_issue (created>? AND created<?)"
+    ]
+  }
+}

@@ -3,7 +3,7 @@
   <p><strong>IT Operations Center</strong></p>
   <p>직원 지원 요청과 인프라팀의 배정·처리·협업·운영 기록을 통합하는 사내 IT 서비스 데스크</p>
   <p><em>Internal IT service desk for ticket management, collaboration and operational reporting.</em></p>
-  <p><strong>v1.4.29</strong> · Python 3.11+ · FastAPI · SQLite · JavaScript</p>
+  <p><strong>v1.4.30</strong> · Python 3.11+ · FastAPI · SQLite · JavaScript</p>
   <p><a href="#주요-기능">기능</a> · <a href="#업무-흐름">흐름</a> · <a href="#화면">화면</a> · <a href="#시스템-구조">구조</a> · <a href="#빠른-실행">실행</a> · <a href="#개발과-학습-안내">개발 기록</a> · <a href="#검증-범위">보안·검증</a> · <a href="#다운로드와-문서">다운로드</a></p>
 </div>
 
@@ -43,6 +43,8 @@ flowchart LR
 처리 완료와 종결은 서로 다른 상태로 기록합니다. 각 티켓은 확인 대기 진입 시각으로부터 1시간 후 자동 종결 대상이 되며, 재시작 시에도 대상 티켓을 검사합니다. [상태 전이 및 자동 종결 테스트](runtime/test_app.py#L419-L464)
 
 ## 화면
+
+아래 화면은 이전 승인 실행판 v1.4.29의 실제 렌더링 캡처입니다. v1.4.30은 성능 최적화만 적용해 UI 소스(버전 표기 제외)를 유지했지만 새 캡처는 촬영하지 않았습니다.
 
 가상 프린터 요청 **IT-0008**을 기준으로 접수·배정·1:1 처리·협업 이력·종결 화면을 캡처했습니다. 위치맵·실적·보고서·운영 이력과 다크 모드는 동일 버전의 별도 데모 실행에서 추가 캡처했습니다. 각 이미지를 클릭하면 원본을 확인할 수 있습니다.
 
@@ -101,7 +103,7 @@ flowchart LR
 | 프론트엔드 | HTML, CSS, JavaScript, Classic·Ember 공통 테마 및 반응형 레이아웃 |
 | 서버 | Python, FastAPI, 역할 확인·조회 세션·상태 전이 |
 | 데이터 | SQLite, 티켓·대화·피드백·이력의 영속화 |
-| 실시간 통신 | SSE 변경 알림 및 재연결 후 변경분 조회 |
+| 실시간 통신 | SQLite 커밋 공유 감시, 세션별 SSE 변경 알림 및 재연결 후 변경분 조회 |
 | 보고서 | Excel(.xlsx), 팀 실적·업무 상세·피드백 기록 |
 | 검사 | Python unittest, Node UI 이벤트 검사, HTTP 테스트, WebKit 화면 검증 |
 
@@ -147,22 +149,37 @@ python app.py --demo
 - [시스템 구조 및 코드 경로](docs/wiki/architecture.md): 기능 수정 시 진입점
 - [업무 재현 순서](docs/demo-walkthrough.md): 접수부터 종결까지의 실습
 
+## 성능 개선 · v1.4.30
+
+기능과 UI를 보존한 상태에서 승인된 경량화 항목을 구현했습니다. 새 공개 정적 URL에만 gzip·immutable 캐시를 적용하고, HTML·인증·API·첨부·SSE 응답은 `no-store`를 유지합니다. 목록 요약을 일괄 쿼리로 조회하고, 유휴 SSE 연결의 반복 DB 조회를 공유 감시로 대체했습니다.
+
+| 동일 합성 테스트 | v1.4.29 → v1.4.30 |
+| --- | ---: |
+| CSS·JS 실제 HTTP body 전송량 | 355,696 → 90,844 B (-74.46%) |
+| 담당자 목록 1,000건의 SELECT | 4,003 → 3회 |
+| 담당자 목록 1,000건의 인프로세스 왕복 지연 중앙값 | 110.195 → 53.402 ms |
+| 담당자 목록 1,000건의 Python peak allocation | 5,313,543 → 4,308,542 B (-18.9%) |
+| 8개 SSE 유휴 연결(약 3초)의 DB 연결 | 124 → 0회(공유 `data_version` 확인 21회) |
+
+전후 가상 데이터의 목록 응답은 동일했습니다. 작은 목록의 지연은 일부 표본에서 더 길었으며, RAM 수치는 `tracemalloc`으로 측정한 Python 할당량이지 전체 프로세스 RSS가 아닙니다. 실제 운영 지연·부하와 브라우저 재방문은 미검증입니다. [상세 성능 기록·재현·한계](runtime/PERFORMANCE.md) 및 [실측 증거](runtime/evidence/perf-v1.4.30/).
+
 ## 검증 범위
 
-v1.4.29의 로컬 검증 결과입니다. 외부 보안 인증이나 운영 환경에서의 검증 결과는 아닙니다.
+v1.4.30의 로컬 검증 결과입니다. 외부 보안 인증이나 운영 환경에서의 검증 결과는 아닙니다.
 
 | 항목 | 상태 | 근거 |
 | --- | --- | --- |
 | 서버 회귀 테스트 22개 | PASS | [test_app.py](runtime/test_app.py): 배정·조회·삭제 권한, 피드백 분리, 자동 종결, Excel |
 | UI 이벤트 및 실시간 HTTP | PASS | [test_ui.cjs](runtime/test_ui.cjs), [test_live.py](runtime/test_live.py): 입력, 메시지, 재연결·알림 |
-| 실제 화면 캡처 | CAPTURED | [WebKit 렌더링 자료](docs/screenshots/README.md) |
+| 성능·권한·이관 테스트 | PASS | [목록/전송/실시간/DB 이관](runtime/PERFORMANCE.md): 응답 일치, 130건 재생, 세션 취소·만료, 감시 실패 복구 |
+| 화면 캡처 | v1.4.29 CAPTURED | [WebKit 렌더링 자료](docs/screenshots/README.md); v1.4.30 UI 소스 보존, 새 캡처 미실시 |
 | 운영 배포, 백업·복구, 동시 사용자 부하, 실기기 전수 검증 | NOT TESTED | 별도 운영 환경에서 검증 필요 |
 
 직원과 인프라팀의 접근 권한은 서버 API에서 검사합니다. 운영 DB·실제 사용자 첨부·사내 설정은 저장소에 포함하지 않습니다. 현재는 루프백 HTTP 기반 로컬 데모이며, 실제 사내망에 배포하려면 HTTPS, 백업, 권한과 보존 정책을 검증해야 합니다.
 
 ## 다운로드와 문서
 
-- **소스:** [GitHub main ZIP](https://github.com/HJunsField/itoc/archive/refs/heads/main.zip) (저장소 접근 권한 필요)
+- **소스:** [GitHub main ZIP](https://github.com/HJunsField/itoc/archive/refs/heads/main.zip) (현재 공개 저장소)
 - **실행판:** [runtime](runtime/README.md)
 - **독립 화면 시안:** [PC·모바일 34차](previews/README.md)
 
@@ -172,5 +189,7 @@ v1.4.29의 로컬 검증 결과입니다. 외부 보안 인증이나 운영 환�
 | [검증·인수 기록](docs/wiki/handoff-and-verification.md) | 테스트와 미검증 범위, 새 환경 인수 |
 | [결정 이력](docs/wiki/decisions/decision-register.md) | 변경의 이유와 이전 선택 |
 | [화면 자료](docs/screenshots/README.md) | 원본 이미지, 버전, 렌더링 환경 |
+| [성능 개선 기록](runtime/PERFORMANCE.md) | 전후 측정, 재현 테스트, 운영 한계 |
+| [변경 기록](CHANGELOG.md) | 실행판 버전별 변경 및 보존 기준 |
 
 AD 연동, 원격 제어, 트레이 앱은 현재 구현 범위에 포함되지 않습니다.

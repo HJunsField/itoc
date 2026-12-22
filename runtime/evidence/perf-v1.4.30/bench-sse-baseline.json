@@ -1,0 +1,23 @@
+{
+  "build": "1.4.29",
+  "forced_watch_fallback": false,
+  "idle_connections": 8,
+  "idle_seconds": 3.0,
+  "idle_sql_counts": {
+    "connect": 124,
+    "stream_auth": 124,
+    "select": 206,
+    "version": 0
+  },
+  "external_commit_latency_ms": [
+    145.0,
+    145.8,
+    146.9,
+    145.2,
+    150.5
+  ],
+  "median_latency_ms": 145.8,
+  "burst_rows": 130,
+  "revoked_closed_ms": 143.6,
+  "expiry_closed_after_ms": 49.4
+}

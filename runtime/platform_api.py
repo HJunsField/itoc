@@ -6,6 +6,7 @@ import re
 import secrets
 import hashlib
 import hmac
+import gzip
 
 from fastapi import FastAPI, Request as ASGIRequest, HTTPException
 from starlette.concurrency import run_in_threadpool
@@ -53,11 +54,38 @@ class App:
         mime={'.css':'text/css','.js':'text/javascript','.html':'text/html'}
         assets={'app.js':'app.js','style.css':'style.css',
                 'app.v1-4-29.js':'app.js','style.v1-4-29.css':'style.css','hsf.v1-4-29.js':'hsf.js'}
+        # Only the newly released, versioned public files are immutable. Old URLs
+        # are legacy aliases and must remain no-store. Compress once, not on
+        # every request; do not apply gzip or caching to private/API/SSE data.
+        immutable={'app.v1-4-30.js':'app.js','style.v1-4-30.css':'style.css','hsf.v1-4-30.js':'hsf.js'}
+        assets.update(immutable)
+        compressed={name:gzip.compress((self.root/file).read_bytes(),compresslevel=6,mtime=0)
+                    for name,file in immutable.items()}
+        def accepts_gzip(value):
+            qualities={}
+            for item in value.split(','):
+                parts=item.strip().lower().split(';')
+                q=1.0
+                for opt in parts[1:]:
+                    k,sep,v=opt.strip().partition('=')
+                    if k=='q' and sep:
+                        try: q=float(v)
+                        except ValueError: q=0
+                qualities[parts[0].strip()]=q if 0<=q<=1 else 0
+            return qualities.get('gzip',qualities.get('*',0))>0
         @self.asgi.get(static_url_path+'/{name}')
-        async def static(name:str):
+        async def static(name:str, req:ASGIRequest):
             if name not in assets:
                 return JSONResponse({'error':'파일 없음'},status_code=404)
             f=self.root/assets[name]
+            if name in immutable:
+                use_gzip=accepts_gzip(req.headers.get('accept-encoding',''))
+                response=(Response(compressed[name],media_type=mime[f.suffix],headers={'Content-Encoding':'gzip'})
+                          if use_gzip else FileResponse(f,media_type=mime[f.suffix]))
+                response=self.after(response)
+                response.headers['Cache-Control']='public, max-age=31536000, immutable'
+                response.headers['Vary']='Accept-Encoding'
+                return response
             return self.after(FileResponse(f, media_type=mime[f.suffix]))
     def before_request(self,f): self.before=f; return f
     def after_request(self,f): self.after=f; return f

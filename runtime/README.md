@@ -1,19 +1,27 @@
-# ITOC 1.4.29 로컬 실행본
+# ITOC 1.4.30 로컬 실행본
 
 직원은 로그인 없이 요청을 접수하고, 인프라팀은 계정으로 들어가 배정·대화·완료 처리합니다. 직원이 직접 확인하거나 확인 대기 진입 후 1시간이 지나면 종결됩니다. 로컬 검증에는 가상 데이터만 사용하세요.
 
 ## 기존 Ubuntu 실행본에서 업데이트
 
-실행 중인 서버를 Ctrl+C로 종료하세요. 기존 `ITOC-v1` 폴더에서 아래를 실행합니다. ZIP은 실행 코드를 갱신하고, 기존 DB와 가상환경은 건드리지 않습니다. 운영 DB는 업데이트 전 별도 백업을 권장합니다.
+실행 중인 서버를 Ctrl+C로 종료하세요. 기존 `ITOC-v1` 폴더에서 아래를 실행합니다. ZIP은 실행 코드만 갱신하며 기존 DB·가상환경을 덮어쓰지 않습니다. 최초 서버 시작 시 성능 인덱스가 추가됩니다(기존 행·열은 수정하거나 삭제하지 않음). 운영 DB는 서버를 종료한 상태에서 업데이트 전 별도 백업을 권장합니다.
 
 ```bash
-ZIP="$(xdg-user-dir DOWNLOAD)/ITOC-v1.4.29-Local.zip"
+ZIP="$(xdg-user-dir DOWNLOAD)/ITOC-v1.4.30-Local.zip"
 test -f app.py && test -x .venv/bin/python &&
   unzip -tq "$ZIP" && unzip -o "$ZIP" -d .. &&
   .venv/bin/python app.py --demo
 ```
 
-터미널에서 `ITOC 1.4.29 | DEMO`를 확인하세요. 직원 화면은 `/`, 인프라팀 로그인은 `/staff`입니다.
+터미널에서 `ITOC 1.4.30 | DEMO`를 확인하세요. 직원 화면은 `/`, 인프라팀 로그인은 `/staff`입니다.
+
+## 1.4.30에서 바뀐 점 — 성능 개선
+
+- 새 버전 URL의 공개 CSS/JavaScript만 gzip 및 1년 immutable 캐시를 적용합니다. 직원/담당자 HTML, API, 첨부파일, 프로필, 인증 및 SSE는 기존 no-store 정책을 유지합니다. 구버전 URL은 장기 캐시하지 않습니다.
+- 요청 목록의 읽음/미확인/협업 요약을 한 SQL 조회에서 구성합니다. 권한, 상태·정렬, 대화/내부 메모와 티켓 DTO는 유지합니다. 티켓 상세의 중복 읽기도 줄였습니다.
+- 실시간 갱신은 SQLite의 변경 신호를 앱 프로세스당 하나로 확인합니다. 각 구독자는 변경 시 본인의 세션과 커서를 다시 검증하며, 만료를 독립 확인합니다. 감시 실패 시 기존 280ms/140ms 주기의 조회로 복귀합니다.
+- 첨부 메타데이터, 대화, 협업 이력, 접수일 범위 조회용 인덱스를 추가합니다. 기존 행/열과 사진 원본은 그대로 보존됩니다.
+- 34차 승인 화면은 버전 표시를 제외하고 변경하지 않았습니다. 세부 측정 및 재현 한계는 [PERFORMANCE.md](PERFORMANCE.md)를 확인합니다.
 
 ## 1.4.29에서 바뀐 점
 
@@ -198,6 +206,8 @@ Ubuntu / macOS:
 ## 자동 검증
 
     python -m pip install -r requirements-dev.txt
-    python -m unittest -v\n    node test_ui.cjs\n    python test_live.py
+    python -m unittest -v
+    node test_ui.cjs
+    python test_live.py
 
 ASGI 요청 테스트에서 무계정 접수, IP 미매칭/스냅샷, 첨부 권한, 확인코드, 동시 배정 1건 성공, 내부 메모 분리, 처리·재확인·종결, 보고서 반려/확정 및 Excel 필터, 자동 종결, DB 재시작 후 조회를 확인합니다.

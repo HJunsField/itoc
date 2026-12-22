@@ -1,5 +1,5 @@
 'use strict';
-const BUILD='1.4.29';
+const BUILD='1.4.30';
 const q=(s,r=document)=>r.querySelector(s);
 const itPhone=()=>window.matchMedia?.('(max-width:640px), (max-width:860px) and (max-height:520px) and (pointer:coarse)')?.matches===true;
 function scrollPhoneDetail(){

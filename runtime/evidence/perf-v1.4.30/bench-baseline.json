@@ -1,0 +1,245 @@
+{
+  "build": "1.4.29",
+  "assigned": {
+    "0": {
+      "staff": {
+        "selects": 3,
+        "median_ms": 7.869,
+        "max_ms": 9.615,
+        "median_cpu_ms": 7.22,
+        "python_peak_bytes": 60464,
+        "response_bytes": 2,
+        "canonical_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "guest": {
+        "selects": 2,
+        "median_ms": 7.776,
+        "max_ms": 20.992,
+        "median_cpu_ms": 7.094,
+        "python_peak_bytes": 56667,
+        "response_bytes": 2,
+        "canonical_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "assets": {
+        "app": {
+          "identity_bytes": 126506,
+          "wire_bytes": 126506,
+          "encoding": null,
+          "cache": "no-store"
+        },
+        "hsf": {
+          "identity_bytes": 42082,
+          "wire_bytes": 42082,
+          "encoding": null,
+          "cache": "no-store"
+        },
+        "style": {
+          "identity_bytes": 186114,
+          "wire_bytes": 186114,
+          "encoding": null,
+          "cache": "no-store"
+        }
+      }
+    },
+    "10": {
+      "staff": {
+        "selects": 43,
+        "median_ms": 8.326,
+        "max_ms": 12.345,
+        "median_cpu_ms": 7.494,
+        "python_peak_bytes": 113735,
+        "response_bytes": 5263,
+        "canonical_sha256": "38721da67485d2f9e24e81b6c6fb75a0482ef01e5c5721b987426eba5f14a3e4"
+      },
+      "guest": {
+        "selects": 22,
+        "median_ms": 12.194,
+        "max_ms": 22.443,
+        "median_cpu_ms": 11.465,
+        "python_peak_bytes": 87440,
+        "response_bytes": 2813,
+        "canonical_sha256": "c99f69bffbb2578f8ff331c33f9bfb1db7213a24314a8a6c1077a69a641396ec"
+      },
+      "assets": {
+        "app": {
+          "identity_bytes": 126506,
+          "wire_bytes": 126506,
+          "encoding": null,
+          "cache": "no-store"
+        },
+        "hsf": {
+          "identity_bytes": 42082,
+          "wire_bytes": 42082,
+          "encoding": null,
+          "cache": "no-store"
+        },
+        "style": {
+          "identity_bytes": 186114,
+          "wire_bytes": 186114,
+          "encoding": null,
+          "cache": "no-store"
+        }
+      }
+    },
+    "50": {
+      "staff": {
+        "selects": 203,
+        "median_ms": 13.055,
+        "max_ms": 20.958,
+        "median_cpu_ms": 13.281,
+        "python_peak_bytes": 310921,
+        "response_bytes": 26383,
+        "canonical_sha256": "77e699d7276996d2abfa1ecc0191e76ee6cc6ed38764b73f03e94d440c453f94"
+      },
+      "guest": {
+        "selects": 102,
+        "median_ms": 10.845,
+        "max_ms": 12.004,
+        "median_cpu_ms": 10.099,
+        "python_peak_bytes": 222280,
+        "response_bytes": 14133,
+        "canonical_sha256": "b3655fabaa02857b8e70226dd9d71c4832c3b85dd4e7ad2873fada1b17ac1ea0"
+      },
+      "assets": {
+        "app": {
+          "identity_bytes": 126506,
+          "wire_bytes": 126506,
+          "encoding": null,
+          "cache": "no-store"
+        },
+        "hsf": {
+          "identity_bytes": 42082,
+          "wire_bytes": 42082,
+          "encoding": null,
+          "cache": "no-store"
+        },
+        "style": {
+          "identity_bytes": 186114,
+          "wire_bytes": 186114,
+          "encoding": null,
+          "cache": "no-store"
+        }
+      }
+    },
+    "200": {
+      "staff": {
+        "selects": 803,
+        "median_ms": 35.209,
+        "max_ms": 55.009,
+        "median_cpu_ms": 34.842,
+        "python_peak_bytes": 1091332,
+        "response_bytes": 105785,
+        "canonical_sha256": "2d554ae22b1b82e7bd8706eaf9b0d7df652d867ac4b7cca62e3d81c14cb33a5d"
+      },
+      "guest": {
+        "selects": 402,
+        "median_ms": 28.268,
+        "max_ms": 36.147,
+        "median_cpu_ms": 24.932,
+        "python_peak_bytes": 666103,
+        "response_bytes": 56785,
+        "canonical_sha256": "a6db2f483842e3b5bf3588e495989721d6bc1e6b8ea452d24fe8b9cf1f497bf2"
+      },
+      "assets": {
+        "app": {
+          "identity_bytes": 126506,
+          "wire_bytes": 126506,
+          "encoding": null,
+          "cache": "no-store"
+        },
+        "hsf": {
+          "identity_bytes": 42082,
+          "wire_bytes": 42082,
+          "encoding": null,
+          "cache": "no-store"
+        },
+        "style": {
+          "identity_bytes": 186114,
+          "wire_bytes": 186114,
+          "encoding": null,
+          "cache": "no-store"
+        }
+      }
+    },
+    "1000": {
+      "staff": {
+        "selects": 4003,
+        "median_ms": 110.195,
+        "max_ms": 149.172,
+        "median_cpu_ms": 109.776,
+        "python_peak_bytes": 5313543,
+        "response_bytes": 529787,
+        "canonical_sha256": "9ba317ac8c6b1f8a8a8218f45c83dac964127a82f016411f727ecd4457763511"
+      },
+      "guest": {
+        "selects": 2002,
+        "median_ms": 74.515,
+        "max_ms": 195.184,
+        "median_cpu_ms": 71.417,
+        "python_peak_bytes": 3153198,
+        "response_bytes": 284787,
+        "canonical_sha256": "12e8476fa55883fdd75cb718474092142bc4db76b7f979ba7bea48e8924e2b99"
+      },
+      "assets": {
+        "app": {
+          "identity_bytes": 126506,
+          "wire_bytes": 126506,
+          "encoding": null,
+          "cache": "no-store"
+        },
+        "hsf": {
+          "identity_bytes": 42082,
+          "wire_bytes": 42082,
+          "encoding": null,
+          "cache": "no-store"
+        },
+        "style": {
+          "identity_bytes": 186114,
+          "wire_bytes": 186114,
+          "encoding": null,
+          "cache": "no-store"
+        }
+      }
+    }
+  },
+  "mixed": {
+    "staff": {
+      "selects": 50,
+      "median_ms": 14.773,
+      "max_ms": 21.452,
+      "median_cpu_ms": 12.416,
+      "python_peak_bytes": 144563,
+      "response_bytes": 8487,
+      "canonical_sha256": "c406e4efe4200b2d46d921e62d1fa17c9a3d8962caf86fcadd1c87e01406340f"
+    },
+    "guest": {
+      "selects": 32,
+      "median_ms": 21.24,
+      "max_ms": 22.507,
+      "median_cpu_ms": 18.415,
+      "python_peak_bytes": 102935,
+      "response_bytes": 4153,
+      "canonical_sha256": "3ba1bcb27bec27595867b51f98483fdd570bcc7a3aba5f0379855cf0fcd922ea"
+    },
+    "assets": {
+      "app": {
+        "identity_bytes": 126506,
+        "wire_bytes": 126506,
+        "encoding": null,
+        "cache": "no-store"
+      },
+      "hsf": {
+        "identity_bytes": 42082,
+        "wire_bytes": 42082,
+        "encoding": null,
+        "cache": "no-store"
+      },
+      "style": {
+        "identity_bytes": 186114,
+        "wire_bytes": 186114,
+        "encoding": null,
+        "cache": "no-store"
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@ from platform_api import App, request, session, jsonify, send_file, abort, gener
 from fastapi import HTTPException, Query, Request as StreamRequest
 from starlette.responses import JSONResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
-import asyncio, re, logging, unicodedata, struct, zlib
+import asyncio, re, logging, unicodedata, struct, zlib, threading
 from urllib.parse import quote
 from collections import Counter
 from contextlib import asynccontextmanager, suppress
@@ -15,7 +15,7 @@ KST=timezone(timedelta(hours=9))
 AUTO_CLOSE_AFTER=timedelta(hours=1)
 AUTO_CLOSE_CHECK_SECONDS=5
 LOG=logging.getLogger('itoc')
-BUILD='1.4.29'
+BUILD='1.4.30'
 DEMO_STAFF=(('lead','이서윤','lead'),('min','박민준','agent'),('ji','김지우','agent'))
 STATES=dict(new='미배정',assigned='배정',active='처리 중',waiting='대기',done='확인 대기',closed='종결')
 ISSUES={
@@ -56,6 +56,79 @@ def create_app(dbfile=None, demo=False):
     def one(c,q,*p):
         r=c.execute(q,p).fetchone()
         return dict(r) if r else None
+    # Watch SQLite commits once per application process instead of opening
+    # a new connection and querying per client when the DB is unchanged.
+    # Each subscriber still has its own SID, cursor and authorization query.
+    # data_version also sees writes by another process. If the watch cannot
+    # run (missing lifespan/SQLite error), original periodic reads recover.
+    class ChangeSignal:
+        def __init__(self):
+            self.generation=0
+            self.ready=False
+            self.active=0
+            self.event=asyncio.Event()
+            self.activity=asyncio.Event()
+            self.conn=None
+            self.lock=threading.Lock()
+        def subscribe(self):
+            self.active+=1
+            self.activity.set()
+        def unsubscribe(self):
+            self.active-=1
+        def sample(self):
+            with self.lock:
+                if self.conn is None:
+                    self.conn=sqlite3.connect(dbfile,timeout=0.05,check_same_thread=False)
+                    self.conn.execute('PRAGMA query_only=ON')
+                return self.conn.execute('PRAGMA data_version').fetchone()[0]
+        def close(self):
+            with self.lock:
+                if self.conn is not None:
+                    self.conn.close()
+                    self.conn=None
+        def signal(self):
+            self.generation+=1
+            self.event.set()
+            self.event=asyncio.Event()
+        async def wait(self,marker,interval):
+            if not self.ready:
+                await asyncio.sleep(interval)
+            elif marker==self.generation:
+                try: await asyncio.wait_for(self.event.wait(),timeout=interval)
+                except asyncio.TimeoutError: pass
+        async def monitor(self):
+            previous=None
+            try:
+                while True:
+                    if not self.active:
+                        if self.ready or self.conn is not None:
+                            self.ready=False
+                            previous=None
+                            await run_in_threadpool(self.close)
+                        # No periodic wakeups or DB reads with no SSE clients.
+                        self.activity.clear()
+                        if not self.active: await self.activity.wait()
+                        continue
+                    else:
+                        try:
+                            value=await run_in_threadpool(self.sample)
+                            if not self.ready or value!=previous:
+                                self.ready=True
+                                self.signal()
+                            previous=value
+                        except sqlite3.Error:
+                            if self.ready:
+                                LOG.warning('SQLite event watch unavailable; reverting to request polling',exc_info=True)
+                                self.ready=False
+                                self.signal()
+                            previous=None
+                            await run_in_threadpool(self.close)
+                    await asyncio.sleep(0.14)
+            finally:
+                self.ready=False
+                self.signal()
+                await run_in_threadpool(self.close)
+    changes=ChangeSignal()
     @asynccontextmanager
     async def lifespan(_):
         await run_in_threadpool(auto_close_due)
@@ -65,9 +138,13 @@ def create_app(dbfile=None, demo=False):
                 try: await run_in_threadpool(auto_close_due)
                 except Exception: LOG.exception('Automatic ticket closure failed; will retry')
         task=asyncio.create_task(worker())
+        changes.activity=asyncio.Event()
+        watcher=asyncio.create_task(changes.monitor())
         try: yield
         finally:
+            watcher.cancel()
             task.cancel()
+            with suppress(asyncio.CancelledError): await watcher
             with suppress(asyncio.CancelledError): await task
     app=App(__name__,static_folder='web',static_url_path='/ui',lifespan=lifespan)
     app.config.update(MAX_CONTENT_LENGTH=11*1024*1024,SESSION_COOKIE_HTTPONLY=True,
@@ -156,6 +233,10 @@ def create_app(dbfile=None, demo=False):
                         if item.get('done_at')==t['done_at']: item.setdefault('issue',t['issue'])
                 c.execute('UPDATE reports SET snapshot=? WHERE id=?',(json.dumps(snap,ensure_ascii=False),rep['id']))
             c.execute("INSERT INTO config VALUES('report-xlsx-v145','1')")
+        c.execute('CREATE INDEX IF NOT EXISTS posts_tid_id ON posts(tid,id)')
+        c.execute('CREATE INDEX IF NOT EXISTS files_tid_id ON files(tid,id)')
+        c.execute("CREATE INDEX IF NOT EXISTS feedback_history_created ON posts(created DESC,id DESC) WHERE side='feedback-reply' AND deleted_at IS NULL")
+        c.execute('CREATE INDEX IF NOT EXISTS tickets_received_issue ON tickets(created,issue)')
         c.execute('CREATE INDEX IF NOT EXISTS tickets_assignee_state ON tickets(assignee,state)')
         c.execute('CREATE INDEX IF NOT EXISTS tickets_completions ON tickets(by_done,done_at)')
         report_cols={row['name'] for row in c.execute('PRAGMA table_info(reports)')}
@@ -254,12 +335,38 @@ def create_app(dbfile=None, demo=False):
             post(c,t['id'],'feedback',a['name'],why,a['id'])
             audit(c,'ticket',t['id'],'피드백 요청 종료',a['name'])
         return bool(item)
+    def pack_list_item(t,a):
+        # The list owns each row; mutate in place to avoid retaining a second
+        # list of full ticket dicts. SQL-only fields are always removed.
+        t.pop('codehash',None)
+        t['status']=STATES[t['state']]
+        unread=t.pop('__unread')
+        if a:
+            read=t.pop('__read')
+            fid=t.pop('__fid')
+            question=t.pop('__question')
+            created=t.pop('__created')
+            requester=t.pop('__requester')
+            requester_name=t.pop('__requester_name')
+            replies=t.pop('__replies')
+            t['place']=json.loads(t['place']) if t['place'] else None
+            t['unread']=unread
+            if a['id']==t['assignee']: t['chat_read']=read
+            t['issue_label']=ISSUES.get(t['issue'],'미분류')
+            t['feedback']=dict(id=fid,question=question,created=created,requester=requester,
+                               requester_name=requester_name,replies=replies) if fid is not None else None
+        else:
+            for k in ('ip','place','phone','name','dept','assignee','by_done','assigned_at','issue'):
+                t.pop(k,None)
+            t['unread']=unread
+        return t
     def pack(c,t,a=None,detail=False):
+        # Detail query already returns the raw ticket, no second SELECT.
+        raw={k:t[k] for k in ('ip','place','name','dept','phone')} if a else None
         t={k:v for k,v in t.items() if k not in ('codehash','ip','place','phone','name','dept')}
         t['status']=STATES[t['state']]
         if detail and t['state']=='done' and t.get('done_at'):
             t['auto_close_at']=(datetime.fromisoformat(t['done_at'])+AUTO_CLOSE_AFTER).isoformat(timespec='seconds')
-        raw=one(c,'SELECT ip,place,name,dept,phone FROM tickets WHERE id=?',t['id'])
         if a:
             t.update(raw)
             t['place']=json.loads(raw['place']) if raw['place'] else None
@@ -422,7 +529,8 @@ def create_app(dbfile=None, demo=False):
             return send_file(io.BytesIO(photo['photo']),mimetype='image/png',as_attachment=False,download_name='profile.png')
     def stream_revision(sid,view):
         with db() as c:
-            ss=one(c,'SELECT actor FROM sessions WHERE sid=? AND expires>?',sid,int(time.time()))
+            c.execute('BEGIN')
+            ss=one(c,'SELECT actor,expires FROM sessions WHERE sid=? AND expires>?',sid,int(time.time()))
             if not ss or (view=='staff' and not ss['actor']): return None
             if view=='staff':
                 row=one(c,"""SELECT coalesce((SELECT max(id) FROM operations),0) AS action,
@@ -431,46 +539,60 @@ def create_app(dbfile=None, demo=False):
                   (SELECT max(id) FROM staff_notifications WHERE recipient=?) AS newest,
                   (SELECT count(*) FROM staff_notifications WHERE recipient=? AND seen=0) AS unread,
                   (SELECT coalesce(total(last),0) FROM staff_chat_reads WHERE uid=?) AS chat_seen""",ss['actor'],ss['actor'],ss['actor'])
-                return tuple(row.values())
+                return (tuple(row.values()),ss['expires'])
             row=one(c,"""SELECT (SELECT count(*) FROM grants WHERE sid=?) AS grants,
                  coalesce((SELECT max(p.id) FROM grants g JOIN posts p ON p.tid=g.tid
                  WHERE g.sid=? AND p.side IN ('guest','agent','event')),0) AS post,
                  (SELECT count(*) FROM grants g JOIN posts p ON p.tid=g.tid
                  WHERE g.sid=? AND p.side='agent' AND p.deleted_at IS NOT NULL) AS removed""",sid,sid,sid)
-            return tuple(row.values())
+            return (tuple(row.values()),ss['expires'])
     @app.asgi.get('/api/events')
     async def live_events(req:StreamRequest):
         view=req.query_params.get('view','guest')
         sid=req.cookies.get(app.config['SESSION_COOKIE_NAME'],'')
         if view not in ('guest','staff') or not re.fullmatch(r'[A-Za-z0-9_-]{32}',sid):
             return headers(JSONResponse({'error':'세션을 확인할 수 없습니다.'},status_code=403))
+        initial_marker=changes.generation
         state=await run_in_threadpool(stream_revision,sid,view)
         if state is None:
             return headers(JSONResponse({'error':'세션을 확인할 수 없습니다.'},status_code=403))
         async def stream():
-            yield 'retry: 1000\nevent: ready\ndata: 1\n\n'
-            cursor=state
-            began=time.monotonic()
-            heartbeat=began
-            while time.monotonic()-began<90:
-                await asyncio.sleep(0.28)
-                if await req.is_disconnected(): return
-                current_state=await run_in_threadpool(stream_revision,sid,view)
-                if current_state is None: return
-                if current_state!=cursor:
-                    cursor=current_state
-                    yield 'event: changed\ndata: 1\n\n'
-                elif time.monotonic()-heartbeat>16:
-                    heartbeat=time.monotonic()
-                    yield ': keepalive\n\n'
+            changes.subscribe()
+            try:
+                yield 'retry: 1000\nevent: ready\ndata: 1\n\n'
+                cursor,expires=state
+                marker=initial_marker
+                began=time.monotonic()
+                heartbeat=began
+                while time.monotonic()-began<90:
+                    await changes.wait(marker,0.28)
+                    if await req.is_disconnected(): return
+                    if not changes.ready or marker!=changes.generation or int(time.time())>=expires:
+                        # Capture before SELECT: a commit during the read forces
+                        # another read, even if the previous snapshot was old.
+                        marker=changes.generation
+                        current_state=await run_in_threadpool(stream_revision,sid,view)
+                        if current_state is None: return
+                        current,expires=current_state
+                        if current!=cursor:
+                            cursor=current
+                            yield 'event: changed\ndata: 1\n\n'
+                            continue
+                    if time.monotonic()-heartbeat>16:
+                        heartbeat=time.monotonic()
+                        yield ': keepalive\n\n'
+            finally:
+                changes.unsubscribe()
         return headers(StreamingResponse(stream(),media_type='text/event-stream',
                        headers={'X-Accel-Buffering':'no','Cache-Control':'no-cache, no-store'}))
-    def staff_chat_rows(sid,tid,after):
+    def staff_chat_rows(sid,tid,after,with_expiry=False):
         with db() as c:
-            ss=one(c,'SELECT actor FROM sessions WHERE sid=? AND expires>?',sid,int(time.time()))
+            c.execute('BEGIN')
+            ss=one(c,'SELECT actor,expires FROM sessions WHERE sid=? AND expires>?',sid,int(time.time()))
             if not ss or not ss['actor'] or not one(c,'SELECT id FROM tickets WHERE id=?',tid):
                 return None
-            return rows(c,'SELECT id,side,author,body,created,author_uid,deleted_at FROM posts WHERE tid=? AND id>? ORDER BY id LIMIT 64',tid,after)
+            items=rows(c,'SELECT id,side,author,body,created,author_uid,deleted_at FROM posts WHERE tid=? AND id>? ORDER BY id LIMIT 64',tid,after)
+            return (items,ss['expires']) if with_expiry else items
     @app.asgi.get('/api/staff-chat/{tid}/events')
     async def staff_chat_events(req:StreamRequest,tid:int,after:int=Query(default=0,ge=0,le=2**63-1)):
         sid=req.cookies.get(app.config['SESSION_COOKIE_NAME'],'')
@@ -479,26 +601,39 @@ def create_app(dbfile=None, demo=False):
         last=req.headers.get('last-event-id','')
         if re.fullmatch(r'[0-9]{1,19}',last):
             after=max(after,min(int(last),2**63-1))
-        initial=await run_in_threadpool(staff_chat_rows,sid,tid,after)
+        initial_marker=changes.generation
+        initial=await run_in_threadpool(staff_chat_rows,sid,tid,after,True)
         if initial is None:
             return headers(JSONResponse({'error':'대화를 열 수 없습니다.'},status_code=403))
         async def stream():
-            yield 'retry: 750\nevent: ready\ndata: 1\n\n'
-            cursor=after
-            began=heartbeat=time.monotonic()
-            items=initial
-            while time.monotonic()-began<90:
-                if items:
-                    cursor=items[-1]['id']
-                    payload=json.dumps(items,ensure_ascii=False,separators=(',',':'))
-                    yield f'id: {cursor}\nevent: posts\ndata: {payload}\n\n'
-                elif time.monotonic()-heartbeat>16:
-                    heartbeat=time.monotonic()
-                    yield ': keepalive\n\n'
-                await asyncio.sleep(0.14)
-                if await req.is_disconnected(): return
-                items=await run_in_threadpool(staff_chat_rows,sid,tid,cursor)
-                if items is None: return
+            changes.subscribe()
+            try:
+                yield 'retry: 750\nevent: ready\ndata: 1\n\n'
+                cursor=after
+                marker=initial_marker
+                began=heartbeat=time.monotonic()
+                items,expires=initial
+                while time.monotonic()-began<90:
+                    full=len(items)==64
+                    if items:
+                        cursor=items[-1]['id']
+                        payload=json.dumps(items,ensure_ascii=False,separators=(',',':'))
+                        yield f'id: {cursor}\nevent: posts\ndata: {payload}\n\n'
+                    elif time.monotonic()-heartbeat>16:
+                        heartbeat=time.monotonic()
+                        yield ': keepalive\n\n'
+                    # Drain a full page even when there are no more writes,
+                    # preserving last-event-id reconnect and ordering.
+                    if not full: await changes.wait(marker,0.14)
+                    if await req.is_disconnected(): return
+                    if full or not changes.ready or marker!=changes.generation or int(time.time())>=expires:
+                        marker=changes.generation
+                        result=await run_in_threadpool(staff_chat_rows,sid,tid,cursor,True)
+                        if result is None: return
+                        items,expires=result
+                    else: items=[]
+            finally:
+                changes.unsubscribe()
         return headers(StreamingResponse(stream(),media_type='text/event-stream',
                        headers={'X-Accel-Buffering':'no'}))
     @app.get('/api/staff-chat/<int:tid>/new')
@@ -563,13 +698,34 @@ def create_app(dbfile=None, demo=False):
     @app.get('/api/tickets')
     def listing():
         with db() as c:
+            c.execute('BEGIN')
             if request.args.get('view')=='staff':
                 a=staff(c)
-                rr=rows(c,'SELECT * FROM tickets ORDER BY id DESC')
+                rr=rows(c,"""SELECT t.*,coalesce(r.last,0) AS __read,
+                      CASE WHEN t.assignee=? THEN
+                        (SELECT count(*) FROM posts p WHERE p.tid=t.id AND p.side='guest' AND p.id>coalesce(r.last,0))
+                      ELSE 0 END AS __unread,
+                      CASE WHEN s.id IS NOT NULL THEN f.id END AS __fid,f.question AS __question,f.created AS __created,
+                      f.requester AS __requester,s.name AS __requester_name,
+                      CASE WHEN s.id IS NOT NULL THEN
+                        (SELECT count(*) FROM posts p WHERE p.tid=t.id AND p.side='feedback-reply'
+                         AND p.id>coalesce((SELECT max(q.id) FROM posts q WHERE q.tid=t.id AND q.side='feedback-request'),0))
+                      END AS __replies
+                    FROM tickets t
+                    LEFT JOIN staff_chat_reads r ON r.uid=? AND r.tid=t.id
+                    LEFT JOIN feedback f ON f.tid=t.id AND f.closed IS NULL
+                    LEFT JOIN staff s ON s.id=f.requester
+                    ORDER BY t.id DESC""",a['id'],a['id'])
             else:
                 a=None
-                rr=rows(c,'SELECT t.* FROM tickets t JOIN grants g ON t.id=g.tid WHERE g.sid=? ORDER BY id DESC',session.get('sid','')) if current(c) else []
-            return jsonify([pack(c,t,a) for t in rr])
+                rr=rows(c,"""SELECT t.*,
+                      (SELECT count(*) FROM posts p WHERE p.tid=t.id AND p.side='agent'
+                       AND p.deleted_at IS NULL AND p.id>coalesce(r.last,0)) AS __unread
+                    FROM tickets t JOIN grants g ON t.id=g.tid
+                    LEFT JOIN seen r ON r.sid=g.sid AND r.tid=t.id
+                    WHERE g.sid=? ORDER BY t.id DESC""",session.get('sid','')) if current(c) else []
+            for t in rr: pack_list_item(t,a)
+            return jsonify(rr)
     @app.post('/api/tickets')
     def create_ticket():
         d=request.form
@@ -803,7 +959,7 @@ def create_app(dbfile=None, demo=False):
             except sqlite3.IntegrityError: fail('이 IP는 이미 등록되어 있습니다.',409)
         return jsonify(ok=True)
     def feedback_rows(c,start=None,stop=None):
-        condition=" AND substr(p.created,1,10)>=? AND substr(p.created,1,10)<?" if start is not None else ""
+        condition=" AND p.created>=? AND p.created<?" if start is not None else ""
         suffix=" LIMIT 100" if start is None else ""
         return rows(c,"""SELECT p.id,p.tid,t.title,p.author_uid AS uid,p.created,p.body,
                CASE WHEN s.id IS NULL THEN p.author
@@ -877,9 +1033,9 @@ def create_app(dbfile=None, demo=False):
         for f in feedback: credit(f['uid'],f['tid'],f['title'],f['created'],'feedback')
         for person in team_rows:
             person['tickets']=sorted(per_user[person['id']].values(),key=lambda t:(t['latest'],t['id']),reverse=True)
-        received=one(c,'SELECT count(*) n FROM tickets WHERE substr(created,1,10)>=? AND substr(created,1,10)<?',start_s,stop_s)['n']
-        types=rows(c,"""SELECT issue,count(*) n FROM tickets WHERE substr(created,1,10)>=?
-                  AND substr(created,1,10)<? GROUP BY issue ORDER BY n DESC,issue""",start_s,stop_s)
+        received=one(c,'SELECT count(*) n FROM tickets WHERE created>=? AND created<?',start_s,stop_s)['n']
+        types=rows(c,"""SELECT issue,count(*) n FROM tickets WHERE created>=?
+                  AND created<? GROUP BY issue ORDER BY n DESC,issue""",start_s,stop_s)
         return dict(period=period,date=raw,from_day=start_s,to_day=(stop-timedelta(days=1)).isoformat(),stop_day=stop_s,
                     received=received,team=team_rows,feedback_history=feedback, completed=sum(x['completed'] for x in team_rows),
                     closed=sum(x['closed'] for x in team_rows), auto_closed=sum(x['auto_closed'] for x in team_rows),
